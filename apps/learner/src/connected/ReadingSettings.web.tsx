@@ -5,9 +5,17 @@ import { Popover } from "./ui/Popover.web";
 import { STANDARD_READING, sameReading, type ReadingPreferences } from "./readingPreferences";
 
 const SIZE_NAMES: MessageKey[] = [
-  "readingSettings.size.1", "readingSettings.size.2", "readingSettings.size.3",
-  "readingSettings.size.4", "readingSettings.size.5", "readingSettings.size.6",
+  "readingSettings.size.smallest", "readingSettings.size.small", "readingSettings.size.standard",
+  "readingSettings.size.large", "readingSettings.size.xlarge", "readingSettings.size.largest",
 ];
+
+/** Every choice's words, spelled out so the catalog check sees each key in use. */
+const CHOICE_NAMES = {
+  lineSpacing: { legend: "readingSettings.lineSpacing.label", compact: "readingSettings.lineSpacing.compact", normal: "readingSettings.lineSpacing.normal", roomy: "readingSettings.lineSpacing.roomy" },
+  lineWidth: { legend: "readingSettings.lineWidth.label", narrow: "readingSettings.lineWidth.narrow", normal: "readingSettings.lineWidth.normal", wide: "readingSettings.lineWidth.wide" },
+  typeface: { legend: "readingSettings.typeface.label", sans: "readingSettings.typeface.sans", serif: "readingSettings.typeface.serif" },
+  colours: { legend: "readingSettings.colours.label", auto: "readingSettings.colours.auto", light: "readingSettings.colours.light", dark: "readingSettings.colours.dark" },
+} as const satisfies Record<string, Record<string, MessageKey>>;
 
 /** One setting with a few named choices: native radios drawn as a row of segments. */
 function Choice<K extends "lineSpacing" | "lineWidth" | "typeface" | "colours">({ name, value, options, onChange }: {
@@ -19,12 +27,12 @@ function Choice<K extends "lineSpacing" | "lineWidth" | "typeface" | "colours">(
   const t = useT(), group = useId();
   return (
     <fieldset className={`cc-read-choice is-${name}`}>
-      <legend>{t(`readingSettings.${name}.label` as MessageKey)}</legend>
+      <legend>{t(CHOICE_NAMES[name].legend)}</legend>
       <div>
         {options.map((option) => (
           <label key={option} className={`cc-read-option is-${option}`}>
             <input type="radio" name={group} value={option} checked={value === option} onChange={() => onChange(option)} />
-            <span>{t(`readingSettings.${name}.${option}` as MessageKey)}</span>
+            <span>{t((CHOICE_NAMES[name] as Record<string, MessageKey>)[option]!)}</span>
           </label>
         ))}
       </div>

@@ -71,7 +71,6 @@ import en_lessonRecovery from "./messages/en/lessonRecovery.json";
 import en_lessonSteps from "./messages/en/lessonSteps.json";
 import en_loadingLine from "./messages/en/loadingLine.json";
 import en_localeSwitcher from "./messages/en/localeSwitcher.json";
-import en_readingSettings from "./messages/en/readingSettings.json";
 import en_longAnswerComposer from "./messages/en/longAnswerComposer.json";
 import en_markdownContent from "./messages/en/markdownContent.json";
 import en_mathText from "./messages/en/mathText.json";
@@ -98,6 +97,7 @@ import en_profile from "./messages/en/profile.json";
 import en_profileDetails from "./messages/en/profileDetails.json";
 import en_profileEditor from "./messages/en/profileEditor.json";
 import en_pythonRunner from "./messages/en/pythonRunner.json";
+import en_readingSettings from "./messages/en/readingSettings.json";
 import en_recovered from "./messages/en/recovered.json";
 import en_replyActions from "./messages/en/replyActions.json";
 import en_replyChips from "./messages/en/replyChips.json";
@@ -204,7 +204,6 @@ import he_lessonRecovery from "./messages/he/lessonRecovery.json";
 import he_lessonSteps from "./messages/he/lessonSteps.json";
 import he_loadingLine from "./messages/he/loadingLine.json";
 import he_localeSwitcher from "./messages/he/localeSwitcher.json";
-import he_readingSettings from "./messages/he/readingSettings.json";
 import he_longAnswerComposer from "./messages/he/longAnswerComposer.json";
 import he_markdownContent from "./messages/he/markdownContent.json";
 import he_mathText from "./messages/he/mathText.json";
@@ -231,6 +230,7 @@ import he_profile from "./messages/he/profile.json";
 import he_profileDetails from "./messages/he/profileDetails.json";
 import he_profileEditor from "./messages/he/profileEditor.json";
 import he_pythonRunner from "./messages/he/pythonRunner.json";
+import he_readingSettings from "./messages/he/readingSettings.json";
 import he_recovered from "./messages/he/recovered.json";
 import he_replyActions from "./messages/he/replyActions.json";
 import he_replyChips from "./messages/he/replyChips.json";
@@ -339,7 +339,6 @@ export const en = {
   lessonSteps: en_lessonSteps,
   loadingLine: en_loadingLine,
   localeSwitcher: en_localeSwitcher,
-  readingSettings: en_readingSettings,
   longAnswerComposer: en_longAnswerComposer,
   markdownContent: en_markdownContent,
   mathText: en_mathText,
@@ -366,6 +365,7 @@ export const en = {
   profileDetails: en_profileDetails,
   profileEditor: en_profileEditor,
   pythonRunner: en_pythonRunner,
+  readingSettings: en_readingSettings,
   recovered: en_recovered,
   replyActions: en_replyActions,
   replyChips: en_replyChips,
@@ -474,7 +474,6 @@ export const he: PartialCatalog<typeof en> = {
   lessonSteps: he_lessonSteps,
   loadingLine: he_loadingLine,
   localeSwitcher: he_localeSwitcher,
-  readingSettings: he_readingSettings,
   longAnswerComposer: he_longAnswerComposer,
   markdownContent: he_markdownContent,
   mathText: he_mathText,
@@ -501,6 +500,7 @@ export const he: PartialCatalog<typeof en> = {
   profileDetails: he_profileDetails,
   profileEditor: he_profileEditor,
   pythonRunner: he_pythonRunner,
+  readingSettings: he_readingSettings,
   recovered: he_recovered,
   replyActions: he_replyActions,
   replyChips: he_replyChips,
