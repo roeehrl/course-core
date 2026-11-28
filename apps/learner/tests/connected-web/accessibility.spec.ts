@@ -59,7 +59,7 @@ async function openCheck(page: Page) {
     .getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ })
     .click();
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Start the next check →", exact: true })
@@ -274,7 +274,7 @@ for (const [zoom, factor, physical] of [
     await start.scrollIntoViewIfNeeded();
     await expect(start).toBeInViewport();
     await start.click();
-    await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+    await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
     await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
     await expect(page.getByRole("radio", { name: "2", exact: true })).toBeVisible();
     expect(await sidewaysScroll(page), "lesson with its check").toEqual([]);
@@ -389,9 +389,9 @@ test("forced colours keep every control and the current step visible", async ({
   ).toBe(true);
   expect(await edgeless(page), "course page").toEqual({ controls: [], surfaces: [] });
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).click();
-  await expect(page.getByRole("button", { name: "Mark this part read", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I've read this · continue", exact: true })).toBeVisible();
   expect(await edgeless(page), "lesson").toEqual({ controls: [], surfaces: [] });
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await expect(page.getByRole("radio", { name: "2", exact: true })).toBeVisible();
   expect(await edgeless(page), "check").toEqual({ controls: [], surfaces: [] });

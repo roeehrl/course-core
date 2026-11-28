@@ -87,7 +87,7 @@ test("production connected renderer, safe sources, explicit video load and no au
   ).toBeVisible();
   await expect(page.getByText(/urn:private/)).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await expect(page.locator(".ccv-scene")).toBeVisible();
   await page
@@ -117,7 +117,7 @@ test("production connected renderer, safe sources, explicit video load and no au
     fullPage: true,
   });
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   expect(videoRequests).toBe(0);
   expect(apiLoads).toBe(0);
@@ -145,7 +145,7 @@ test("production connected renderer, safe sources, explicit video load and no au
     ).violations,
   ).toEqual([]);
   await expect(
-    page.getByRole("button", { name: "Mark this part read", exact: true }),
+    page.getByRole("button", { name: "I've read this · continue", exact: true }),
   ).toBeEnabled();
   await expect(
     page.getByRole("button", { name: "Finish this lesson →", exact: true }),
@@ -157,13 +157,13 @@ test("mandatory unreviewed media cannot be acknowledged through the connected ho
 }) => {
   await fixtureHost(page, "unreviewed");
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Mark this part read", exact: true }),
+    page.getByRole("button", { name: "I've read this · continue", exact: true }),
   ).toBeDisabled();
   await expect(
     page.getByRole("button", { name: "Finish this lesson →", exact: true }),

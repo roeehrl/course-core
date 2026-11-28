@@ -51,7 +51,7 @@ test("a generated simulation joins the lesson labelled as unverified and the lea
   await openCurrentLesson(page);
   for (const part of [1, 2]) {
     await expect(page.getByRole("article", { name: `Reading part ${part}` })).toBeVisible();
-    await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+    await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   }
   const generated = page.getByRole("article", { name: "Reading part 3" });
   await expect(generated).toBeVisible();
@@ -103,7 +103,7 @@ test("a simulation made while the learner answers waits for them, then is added 
   await expect(ready.getByRole("button", { name: "Add it to this lesson" })).toHaveCount(0);
   for (const part of [1, 2]) {
     await expect(page.getByRole("article", { name: `Reading part ${part}` })).toBeVisible();
-    await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+    await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   }
   await expect(page.getByRole("article", { name: "Reading part 3" }).getByRole("button", { name: /^Unverified: / })).toBeVisible();
   await accessible(page);
@@ -119,7 +119,7 @@ test("a generated component runs in the sandboxed runner beside its text alterna
   await openCurrentLesson(page);
   for (const part of [1, 2]) {
     await expect(page.getByRole("article", { name: `Reading part ${part}` })).toBeVisible();
-    await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+    await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   }
   const part = page.getByRole("article", { name: "Reading part 3" });
   // The text alternative the host wrote from the grader-verified tests, then the component itself.

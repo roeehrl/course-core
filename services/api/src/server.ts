@@ -105,6 +105,7 @@ import { CourseSuppliedRegistry } from './course-supplied-extensions.js';
 import type { CodeSandbox } from './code-evaluator.js';
 import { registerCourseUpdateRoutes } from './course-update-routes.js';
 import { registerLocaleRoutes } from './locale.js';
+import { registerReadingPreferenceRoutes } from './reading-preferences.js';
 import { runAutomaticUpdates } from './course-updates.js';
 import { registerCourseVersionMoveRoutes } from './course-version-move-routes.js';
 import { runWaitingMoves } from './course-version-moves.js';
@@ -205,6 +206,7 @@ export async function createServer(db: Database, options: AuthOptions & { instan
   });
   auth.routes(app);
   registerLocaleRoutes(app, db, auth);
+  registerReadingPreferenceRoutes(app, db, auth);
   if(options.workspaceProviders)registerProviderSetupRoutes(app,db,auth,options.workspaceProviders);
   if(options.workspaceProviders){
     const evaluations=new ProviderEvaluations(db,options.workspaceProviders,{hostConfiguration:options.providerConfiguration});

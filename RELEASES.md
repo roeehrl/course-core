@@ -292,6 +292,15 @@ from v0.1.36.
 Notes for operators and workspace owners, newest first. They describe what changes for a
 running deployment; the candidate's own manifest remains the record of what was built.
 
+### Next release: reading preferences saved on the account
+
+- Migration 132 adds `app_users.reading_preferences`: one JSON object per person (text size, line
+  spacing, line width, typeface, colours), read and saved with `GET` / `PUT
+  /api/me/reading-preferences` by any signed-in person for their own account. `null` means never
+  saved. Erasing the account clears it, like the saved locale.
+- The migration is additive: existing accounts keep NULL and the previous release runs against the
+  migrated schema (rollback rehearsal unchanged).
+
 ### Next release: the learner's companion redesign, scoped credit and reply feedback
 
 - Asking the companion now turns into practice only the open counted questions in scope: the

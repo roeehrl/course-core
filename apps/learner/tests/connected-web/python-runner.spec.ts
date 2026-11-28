@@ -28,7 +28,7 @@ async function openCodeCheck(page: Page) {
     if (await resume.count()) await resume.click({ timeout: 2_000 });
     await expect(roadmap).toHaveCount(0, { timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await page.getByRole("radio", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Check", exact: true }).click();

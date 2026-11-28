@@ -15,7 +15,7 @@ test("tapping an answer option always selects it", async ({ page }, info) => {
     .click();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   const options = page.getByRole("radiogroup").first().getByRole("radio");
   await expect(options.first()).toBeVisible();
@@ -53,7 +53,7 @@ test("an option tapped while another request is in flight is chosen, and locked 
     .click();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   const options = page.getByRole("radiogroup").first().getByRole("radio");
   await expect(options.first()).toBeVisible();

@@ -24,7 +24,8 @@ import { UnverifiedBadge, type UnverifiedContent } from "./unverified.web";
 import { LessonPlaceContext, type LessonPlace } from "./pendingChanges.web";
 import { Icon } from "../components/icons/Icon.web";
 import { GeneratedComponentPanel, type GeneratedComponent } from "./GeneratedComponent.web";
-import { lessonSteps, nowAndNext, stepStatusLabels, type LessonStepView } from "./lessonSteps";
+import { lessonSteps, nowAndNext, type LessonStepView } from "./lessonSteps";
+import { LessonRail } from "./LessonRail.web";
 import type { ActivityClient } from "../client/activityClient";
 import { ActivityBlock } from "./ActivityBlock.web";
 import { PresenceRegion, type PresenceKind, type PresenceState, type ReportPresence } from "./presence.web";
@@ -222,6 +223,36 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
   // The check opens once every part is read (the server issues no check before): until then the
   // section only says how many questions follow and when.
   const waitingForReading = !placement && Boolean(next) && !challenge && !gate?.passed;
+  // Opening a step from the rail: a part becomes the one on screen (a read one to re-read, the
+  // next one as the learner's place); any other step is on the page already and comes into view.
+  const showPart = (blockId: string | undefined) => {
+    setReviewId(blockId && blockId !== next?.id ? blockId : undefined);
+    requestAnimationFrame(() => {
+      const card = document.querySelector<HTMLElement>(".connected-lesson-keeper:not([hidden]) .connected-reading-card[data-reading-part]")
+        ?? document.querySelector<HTMLElement>(".connected-reading-card[data-reading-part]");
+      const target = card ?? document.querySelector<HTMLElement>("#connected-check-title") ?? document.querySelector<HTMLElement>(".connected-complete");
+      target?.scrollIntoView({ block: "nearest" });
+      (card ?? target)?.focus({ preventScroll: true });
+    });
+  };
+  const openStep = (step: LessonStepView) => {
+    if (step.kind === "part") return showPart(step.id);
+    const target = document.querySelector<HTMLElement>(
+      step.kind === "activity" ? `[data-lesson-activity="${CSS.escape(step.id)}"]` : step.kind === "check" ? "#connected-check-title" : ".connected-complete",
+    );
+    target?.scrollIntoView({ block: "start" });
+    (target?.matches("[tabindex]") ? target : target?.querySelector<HTMLElement>("button:not([disabled]), [tabindex]"))?.focus({ preventScroll: true });
+  };
+  // Where the learner's place is, in words, while they re-read a part.
+  const placeStep = nowAndNext(steps).now;
+  const placeLabel = !placeStep || placeStep.kind === "finish"
+    ? t("connectedLesson.place.finish")
+    : placeStep.kind === "part"
+      ? t("connectedLesson.part", { number: steps.filter((row) => row.kind === "part").indexOf(placeStep) + 1 })
+      : placeStep.kind === "activity"
+        ? t("connectedLesson.rail.activity", { number: steps.filter((row) => row.kind === "activity").indexOf(placeStep) + 1 })
+        : t("connectedLesson.place.questions");
+  const rereading = Boolean(reviewId && current && current.id !== next?.id);
   const blockTitle = current
     ? t("connectedLesson.partOf", { number: index + 1, total: reading.length })
     : challenge
@@ -319,7 +350,7 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
         )}
         {objectiveText && <p {...courseContentAttributes(server.course)}>{objectiveText}</p>}
         {!placement && !closed && (
-          <LessonProgress steps={steps} questionsLeft={questionsLeft} questionsTotal={questionsTotal} completed={completed} />
+          <LessonRail steps={steps} viewingId={current?.id} questionsLeft={questionsLeft} questionsTotal={questionsTotal} completed={completed} onOpen={openStep} />
         )}
       </header>
       {closed ? (
@@ -330,6 +361,15 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
             <Notice>{t("connectedLesson.placementNotice")}</Notice>
           ) : (
             <>
+              {rereading && (
+                <div className="cc-nav-rereading" role="status" data-testid="rereading">
+                  <p>{t("connectedLesson.rereading", { place: placeLabel })}</p>
+                  <button type="button" className="cc-nav-button is-primary" onClick={() => showPart(undefined)}>
+                    <span>{t("connectedLesson.backToPlace", { place: placeLabel })}</span>
+                    <Icon name="arrow-right" size={16} />
+                  </button>
+                </div>
+              )}
               {current && (
                 <article
                   className="connected-reading-card"
@@ -340,7 +380,7 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
                   <div className="connected-part-top">
                     <span>{t("connectedLesson.partOfEyebrow", { number: index + 1, total: reading.length })}</span>
                     {progress?.completedBlockIds.includes(current.id) && (
-                      <Badge label={t("connectedLesson.read")} />
+                      <span className="cc-nav-read"><Icon name="check" size={16} />{t("connectedLesson.read")}</span>
                     )}
                     {props.unverified?.blocks.has(`${episode.id}/${current.id}`) && (
                       <UnverifiedBadge
@@ -352,6 +392,29 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
                     )}
                   </div>
                   {renderBlock(current)}
+                  <div className="cc-nav-foot">
+                  {index > 0 ? (
+                    <button type="button" className="cc-nav-button" onClick={() => showPart(reading[index - 1]!.id)}>
+                      <Icon name="chevron-left" size={16} />
+                      <span>{t("connectedLesson.part", { number: index })}</span>
+                    </button>
+                  ) : <span />}
+                  <div className="cc-nav-foot-next">
+                  {!progress?.completedBlockIds.includes(current.id) && next?.id === current.id && (
+                    <p className="connected-next-step">
+                      {index + 1 < reading.length
+                        ? t("connectedLesson.nextPart", { title: steps[index + 1]?.title ?? "" })
+                        : episode.gateId && !gate?.passed
+                          ? t("connectedLesson.nextCheck", { count: questionsLeft || questionsTotal })
+                          : t("connectedLesson.nextFinish")}
+                    </p>
+                  )}
+                  {progress?.completedBlockIds.includes(current.id) && index + 1 < reading.length && showable(reading[index + 1]!.id) && (
+                    <button type="button" className="cc-nav-button" onClick={() => showPart(reading[index + 1]!.id)}>
+                      <span>{t("connectedLesson.part", { number: index + 2 })}</span>
+                      <Icon name="chevron-right" size={16} />
+                    </button>
+                  )}
                   {!progress?.completedBlockIds.includes(current.id) && (
                     <Button
                       label={t("connectedLesson.markRead")}
@@ -377,53 +440,17 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
                       }}
                     />
                   )}
-                  {!progress?.completedBlockIds.includes(current.id) && next?.id === current.id && (
-                    <p className="connected-next-step">
-                      {index + 1 < reading.length
-                        ? t("connectedLesson.nextPart", { title: steps[index + 1]?.title ?? "" })
-                        : episode.gateId && !gate?.passed
-                          ? t("connectedLesson.nextCheck", { count: questionsLeft || questionsTotal })
-                          : t("connectedLesson.nextFinish")}
-                    </p>
-                  )}
-                  {reviewId && (
-                    <Button
-                      label={t("connectedLesson.returnToCurrent")}
-                      kind="quiet"
-                      onPress={() => setReviewId(undefined)}
-                    />
-                  )}
-                </article>
-              )}
-              {progress?.completedBlockIds.some((id) =>
-                reading.some((block) => block.id === id),
-              ) && (
-                <details className="connected-review">
-                  <summary>{t("connectedLesson.reviewReading")}</summary>
-                  <div>
-                    {reading
-                      .filter((block) =>
-                        progress.completedBlockIds.includes(block.id),
-                      )
-                      .map((block) => (
-                        <button
-                          className="connected-link-button"
-                          type="button"
-                          key={block.id}
-                          onClick={() => setReviewId(block.id)}
-                        >
-                          {t("connectedLesson.part", { number: reading.indexOf(block) + 1 })}
-                        </button>
-                      ))}
                   </div>
-                </details>
+                  </div>
+                </article>
               )}
             </>
           )}
           {!placement && props.activities && activityBlocks.length > 0 && (
             <div className="connected-activities">
               {activityBlocks.map((block) => (
-                <PresenceRegion key={block.id} blockId={block.id} kind="activity" report={reportPresence}
+                <div key={block.id} data-lesson-activity={block.id} tabIndex={-1}>
+                <PresenceRegion blockId={block.id} kind="activity" report={reportPresence}
                   done={Boolean(progress?.completedBlockIds.includes(block.id))}>
                 <ActivityBlock
                   client={props.activities!}
@@ -435,6 +462,7 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
                   onChanged={() => props.onActivityChanged?.()}
                 />
                 </PresenceRegion>
+                </div>
               ))}
             </div>
           )}
@@ -511,53 +539,6 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
           )}
         </>
       )}
-    </div>
-  );
-}
-
-/**
- * The one progress indicator of a lesson, in the same scheme as its parts ("Part 2 of 3 · then 2
- * questions"), and a bar with a segment per part, activity and the check. Each segment's step and
- * status are listed for assistive technology, so the bar is never colour alone.
- */
-function LessonProgress({ steps, questionsLeft, questionsTotal, completed }: {
-  steps: LessonStepView[]; questionsLeft: number; questionsTotal: number; completed: boolean;
-}) {
-  const t = useT();
-  const shown = steps.filter((step) => step.id !== "finish");
-  const parts = shown.filter((step) => step.kind === "part"), activities = shown.filter((step) => step.kind === "activity");
-  const check = shown.find((step) => step.kind === "check");
-  const { now } = nowAndNext(shown);
-  const then = check && check.status !== "completed"
-    ? t("connectedLesson.progress.thenQuestions", { count: questionsLeft || questionsTotal })
-    : "";
-  const summary = completed
-    ? t("connectedLesson.progress.complete")
-    : !now
-      ? t("connectedLesson.progress.ready")
-      : now.status === "under_review"
-        ? t("connectedLesson.progress.underReview", { title: now.title })
-        : now.kind === "part"
-          ? t("connectedLesson.progress.part", { number: parts.indexOf(now) + 1, total: parts.length, then })
-          : now.kind === "activity"
-            ? t("connectedLesson.progress.activity", { number: activities.indexOf(now) + 1, total: activities.length, then })
-            : t("connectedLesson.progress.questions", { done: questionsTotal - questionsLeft, total: questionsTotal });
-  return (
-    <div className="connected-lesson-progress">
-      <p id="connected-steps-summary">{summary}</p>
-      <ol className="connected-steps" aria-label={t("connectedLesson.place.label")}>
-        {shown.map((step) => (
-          <li
-            key={step.id}
-            className={`connected-step is-${step.status.replace(/_/g, "-")}`}
-            aria-current={step.status === "current" ? "step" : undefined}
-          >
-            <span className="connected-visually-hidden">
-              {t("connectedLesson.progress.step", { title: step.title, status: t(stepStatusLabels[step.status]) })}
-            </span>
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }

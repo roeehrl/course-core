@@ -170,6 +170,9 @@ describe('account erasure', () => {
     // Running supervision is asked to stop first.
     const job = randomUUID();
     await db.query(`INSERT INTO supervisor_jobs(id,enrollment_id,workspace_id,workflow_id,role,state,expected_revision,specification) VALUES($1,$2,$3,$4,'companion','running',1,'{}')`, [job, ids[1], workspaces[1]!.id, `erasure-${job}`]);
+    // Account settings saved on the user row go with the account.
+    const reading = { textSize: 5, lineSpacing: 'roomy', lineWidth: 'narrow', typeface: 'serif', colours: 'dark' };
+    expect((await app.inject({ method: 'PUT', url: '/api/me/reading-preferences', headers: learner.headers, payload: { preferences: reading } })).json()).toEqual({ preferences: reading });
     const waiting = await erase(learner, { confirmation: 'ERASE MY ACCOUNT', reason: 'Synthetic account erasure.' });
     expect([waiting.statusCode, waiting.json().error]).toEqual([409, 'ERASURE_WAITING_FOR_SUPERVISION']);
     expect((await db.query('SELECT cancellation_requested FROM supervisor_jobs WHERE id=$1', [job])).rows[0].cancellation_requested).toBe(true);
@@ -180,7 +183,8 @@ describe('account erasure', () => {
     expect(erased.json().enrollmentIds.sort()).toEqual([...ids].sort());
     expect((await db.query("SELECT count(*)::int AS n FROM enrollments WHERE user_id=$1 AND status='erased'", [learner.user])).rows[0].n).toBe(2);
     expect((await db.query('SELECT count(*)::int AS n FROM data_erasures WHERE enrollment_id=ANY($1::uuid[])', [ids])).rows[0].n).toBe(2);
-    expect((await db.query('SELECT display_name,subject,login_name FROM app_users WHERE id=$1', [learner.user])).rows[0]).toEqual({ display_name: 'Erased account', subject: `erased:${learner.user}`, login_name: null });
+    expect((await db.query('SELECT display_name,subject,login_name,locale,reading_preferences FROM app_users WHERE id=$1', [learner.user])).rows[0])
+      .toEqual({ display_name: 'Erased account', subject: `erased:${learner.user}`, login_name: null, locale: null, reading_preferences: null });
     // No content, name or sign-in remains; both sessions are signed out and a new code cannot sign in.
     const leftovers = JSON.stringify((await db.query('SELECT content FROM companion_messages WHERE enrollment_id=ANY($1::uuid[])', [ids])).rows) + JSON.stringify((await db.query('SELECT * FROM app_users WHERE id=$1', [learner.user])).rows);
     expect(leftovers).not.toContain('ACCOUNT_QUESTION_CANARY'); expect(leftovers).not.toContain(`PERSON_${learner.user.slice(0, 8)}`);

@@ -20,7 +20,7 @@ async function openQuickAnswers(page: Page, request: APIRequestContext) {
   // The decline is confirmed (the offer leaves) before the next press.
   await expect(page.locator("section.connected-placement")).toHaveCount(0);
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).first().click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
 }
 
 declare global {

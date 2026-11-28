@@ -34,5 +34,5 @@ test("the course page appears only after its panels load, so a late card cannot 
   await page.waitForTimeout(300);
   expect(await resume.boundingBox()).toEqual(first);
   await resume.click();
-  await expect(page.getByRole("button", { name: "Mark this part read", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I've read this · continue", exact: true })).toBeVisible();
 });

@@ -94,7 +94,7 @@ it("a slower, older progress refresh never replaces the check the learner is typ
       expect(button).toBeEnabled();
       return button;
     });
-  await pressWhenReady(await enabled("Mark this part read"));
+  await pressWhenReady(await enabled("I've read this · continue"));
   await pressWhenReady(await enabled("Start the next check →"));
   const box = await screen.findByRole("textbox", { name: "Your numeric answer" });
   await waitFor(() => expect(box).not.toHaveAttribute("readonly"));
@@ -104,6 +104,6 @@ it("a slower, older progress refresh never replaces the check the learner is typ
   // The older snapshot neither removes the check nor marks the reading unread.
   expect(screen.getByRole("textbox", { name: "Your numeric answer" })).toBe(box);
   expect(box).toHaveValue("4");
-  expect(screen.queryByRole("button", { name: "Mark this part read" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "I've read this · continue" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Check" })).toBeEnabled();
 });

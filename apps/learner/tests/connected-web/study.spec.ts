@@ -34,7 +34,7 @@ test("a learner reads the study explanation, joins explicitly, gets the fixed pa
 
   // A failed check: the next steps offer the lesson and a fresh check, never a control that leads to the hidden companion.
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await page.getByRole("radio", { name: "5", exact: true }).click();
   await page.getByRole("button", { name: "Check", exact: true }).click();
@@ -102,7 +102,7 @@ test("in a study that asked for usability timings, the app sends only place code
       sent.push({ body: response.request().postDataJSON(), status: response.status() });
   });
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   // Leaving the app sends what was timed.
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });

@@ -23,7 +23,7 @@ test("failed code recovers with a reviewed contract, real isolated grading and u
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await enterNextLesson(page);
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Start the next check →", exact: true })
@@ -127,7 +127,7 @@ test("wrong first answer recovers through a fresh qualified family check without
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await enterNextLesson(page);
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Start the next check →", exact: true })
@@ -269,7 +269,7 @@ test("signed-in lesson, independent evidence, reload, server gate and account is
     page.getByRole("button", { name: "Finish this lesson →", exact: true }),
   ).toBeDisabled();
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Start the next check →", exact: true })
@@ -404,7 +404,7 @@ test("a slower, older progress refresh never removes the check a learner is answ
   await declinePlacement(page);
   await expect.poll(() => Boolean(deliveredLate)).toBe(true);
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).first().click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await page.getByRole("radio", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Check", exact: true }).click();
@@ -417,7 +417,7 @@ test("a slower, older progress refresh never removes the check a learner is answ
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 100))));
   // The older snapshot neither removes the check nor rolls back the reading.
   await expect(answer).toHaveValue("I keep the smallest value seen so far");
-  await expect(page.getByRole("button", { name: "Mark this part read", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "I've read this · continue", exact: true })).toHaveCount(0);
   await answer.press("End");
   await answer.pressSequentially(" and compare it with every next element.");
   await expect(answer).toHaveValue("I keep the smallest value seen so far and compare it with every next element.");

@@ -97,8 +97,8 @@ test("a fresh enrollment says start, the lesson's details are in the next step, 
   // Once a part is read, the next step says to continue that lesson.
   await next.getByRole("button", { name: "Start the course →", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Minimum", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Mark this part read", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
+  await expect(page.getByRole("button", { name: "I've read this · continue", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "← Course roadmap", exact: true }).click();
   await expect(next).toContainText("Continue where you stopped");
   await expect(next).toContainText("1 of 1 part read");

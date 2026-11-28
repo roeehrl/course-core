@@ -40,12 +40,12 @@ describe("linear connected lesson and authoritative gates", () => {
     expect(
       screen.getByRole("article", { name: "Reading part 1" }),
     ).toBeVisible();
-    expect(container.querySelector("svg")).toBeNull();
+    expect(container.querySelector("svg:not(.cc-ui-icon)")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Finish this lesson →" }),
     ).toBeDisabled();
     fireEvent.click(
-      screen.getByRole("button", { name: "Mark this part read" }),
+      screen.getByRole("button", { name: "I've read this · continue" }),
     );
     expect(p.onRead).toHaveBeenCalledWith("reading");
     expect(
@@ -56,7 +56,7 @@ describe("linear connected lesson and authoritative gates", () => {
     expect(
       screen.getByRole("article", { name: "Reading part 2" }),
     ).toBeVisible();
-    expect(container.querySelector("svg")).not.toBeNull();
+    expect(container.querySelector("svg:not(.cc-ui-icon)")).not.toBeNull();
     expect(
       screen.getByRole("button", { name: "Finish this lesson →" }),
     ).toBeDisabled();

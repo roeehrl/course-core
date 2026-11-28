@@ -57,7 +57,7 @@ test("help round trip keeps the step, draft, anchor, focus, open help and media"
     page.getByRole("heading", { name: "Minimum", exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Start the next check →", exact: true })
@@ -128,7 +128,7 @@ test("help round trip keeps the step, draft, anchor, focus, open help and media"
     "",
   );
   await expect(page.locator('[aria-current="step"]')).toContainText(
-    "Check your understanding",
+    "Questions",
   );
   await pressOpen(page);
   await expect(trigger).toHaveAttribute("aria-expanded", "true");

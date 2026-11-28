@@ -71,7 +71,7 @@ test("signed-in lesson, independent evidence, reload, server gate and account is
     page.getByRole("button", { name: "Finish this lesson →", exact: true }),
   ).toBeDisabled();
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Start the next check →", exact: true })

@@ -16,7 +16,7 @@ import { closeCompanion, companionPanel, composerBox, openCompanion } from "./co
 async function openCheck(page: Page, request: Page["request"]) {
   await startLesson(page, request);
   await closeCompanion(page);
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await expect(page.getByRole("radio", { name: "2", exact: true })).toBeVisible();
 }
@@ -202,7 +202,7 @@ test("the panel's Tab order: header, thread, Jump to latest, the notice's action
   }
   // A counted question open and attached: the credit line (with its ⓘ) and the "Question 1" chip.
   await closeCompanion(page);
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await page.getByRole("button", { name: "Get help", exact: true }).click();
   await helpRow(page).getByRole("button", { name: "Ask the companion", exact: true }).click();

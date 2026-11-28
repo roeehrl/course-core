@@ -64,7 +64,7 @@ async function selectInLesson(page: Page, text: string) {
 
 /** Moves on to the lesson's next part (text, then the video, then the illustration). */
 async function nextPart(page: Page) {
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
 }
 
 const coarse = (page: Page) => page.evaluate(() => matchMedia("(pointer: coarse)").matches);
