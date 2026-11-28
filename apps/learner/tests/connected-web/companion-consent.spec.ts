@@ -27,7 +27,7 @@ test("a message while a counted question is open asks first and sends only with 
     .getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ })
     .click();
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Start the next check →", exact: true })

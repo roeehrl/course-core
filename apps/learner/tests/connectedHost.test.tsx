@@ -56,7 +56,7 @@ it("keeps lesson saves disabled until a placement decline is confirmed", async (
   // request while the decline is unconfirmed (it would be refused as uncertain).
   await pressWhenReady(screen.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }));
   await screen.findByRole("heading", { name: "Notice the change" });
-  const markRead = screen.getByRole("button", { name: "Mark this part read" });
+  const markRead = screen.getByRole("button", { name: "I've read this · continue" });
   expect(markRead).toBeDisabled();
   await act(async () => confirmDecline!());
   await waitFor(() => expect(markRead).toBeEnabled());

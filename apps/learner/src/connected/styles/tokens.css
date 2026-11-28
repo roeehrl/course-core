@@ -37,12 +37,15 @@
   /* Type (§1.2): the system stack; each role as size, line height and the pair for `font`. */
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Reading settings (readingPreferences.ts): the serif choice and the line width of course text. */
+  --font-serif: Georgia, "Times New Roman", serif;
+  --reading-measure: 70ch;
   --text-chat-size: 16px;
   --text-chat-line: 26px;
   --text-chat: 16px/26px;
-  --text-reading-size: 18px;
-  --text-reading-line: 30px;
-  --text-reading: 18px/30px;
+  --text-reading-size: 20px;
+  --text-reading-line: 34px;
+  --text-reading: 20px/34px;
   --text-bubble-reading-size: 17px;
   --text-bubble-reading-line: 28px;
   --text-bubble-reading: 17px/28px;

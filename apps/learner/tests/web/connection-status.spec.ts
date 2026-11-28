@@ -17,7 +17,7 @@ const TEXT = {
     resume: "Continue learning →",
     offline: "You’re offline.",
     slow: "The server is slow to answer.",
-    read: "Mark this part read",
+    read: "I've read this · continue",
     path: "Learning path",
   },
   he: {

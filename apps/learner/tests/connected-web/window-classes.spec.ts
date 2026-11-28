@@ -160,9 +160,9 @@ test("the account menu holds profile, record and account settings at every size"
   await expect(menu).toHaveAccessibleName("Account and course menu, Browser learner");
   await expect(menu.locator(".connected-menu-avatar")).toHaveText("BL");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
-  // Settings are not scattered across the header: only the menu button and the notification bell
-  // are there (and, beside a collapsed companion pane, the button that shows it).
-  await expect(page.locator(".connected-header button:visible:not(.connected-companion-trigger)")).toHaveCount(2);
+  // Settings are not scattered across the header: only the menu button, the notification bell and
+  // reading settings are there (and, beside a collapsed companion pane, the button that shows it).
+  await expect(page.locator(".connected-header button:visible:not(.connected-companion-trigger)")).toHaveCount(3);
   const bell = (await page.locator(".connected-bell").boundingBox())!;
   expect(bell.height).toBeGreaterThanOrEqual(44);
   expect(bell.x).toBeGreaterThanOrEqual(0);
@@ -231,7 +231,7 @@ test("the app reports what it can do once per window class, and the server keeps
   });
   // Moving through the lesson in the same window sends nothing new.
   const sent = reports.length;
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).first().click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).first().click();
   await page.waitForTimeout(300);
   expect(reports.length).toBe(sent);
 });

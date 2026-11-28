@@ -49,7 +49,7 @@ test("the open companion pane reads on events, keeps one stream across revisions
   // New course revisions (reading a part, starting a check) re-read the conversation over the
   // same stream: a read or two per revision, and never a second stream.
   const beforeRevisions = seen.reads;
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await expect(page.getByRole("radio", { name: "2", exact: true })).toBeVisible();
   await page.waitForTimeout(1500);

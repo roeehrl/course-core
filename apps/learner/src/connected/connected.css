@@ -183,18 +183,18 @@ html[data-theme="dark"]:has(.connected-host) {
 /* I04: lesson prose keeps a readable measure (about 70 characters) on wide
  * screens; the card and any visual keep the full column. 1em = the body text
  * size, so 70ch is measured in body-text characters. */
-/* Lesson body text: 18/30 (final design §1.2). */
+/* Lesson body text: 20/34 unless the learner chose another size (reading settings). */
 .connected-prose {
   font-size: var(--text-reading-size);
   line-height: var(--text-reading-line);
-  max-width: 70ch;
+  max-width: var(--reading-measure);
   min-width: 0;
 }
 /* The text blocks set their own font stack, which can resolve to a narrower font
  * than the container's (on Linux, for one), so each block also keeps 70 of its own
  * characters. */
 .connected-prose [dir] {
-  max-width: 70ch;
+  max-width: var(--reading-measure);
 }
 /* Course text keeps its own direction (the course's language, else dir="auto"). A measured block
    of it sits at its own start edge: margin-inline-end resolves against the block's own direction,
@@ -239,20 +239,6 @@ html[data-theme="dark"]:has(.connected-host) {
   color: var(--ink-muted);
   margin: 0;
   text-align: center;
-}
-.connected-review {
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-.connected-review summary {
-  cursor: pointer;
-  min-height: 44px;
-  padding: 10px 0;
-}
-.connected-review > div {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 .connected-signin {
   max-width: 520px;
@@ -1159,35 +1145,6 @@ html[data-theme="dark"]:has(.connected-host) {
 .connected-lesson-progress-count {
   font-weight: 450;
   color: var(--ink-muted);
-}
-.connected-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.connected-step {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--connected-track);
-}
-.connected-step.is-completed {
-  background: var(--accent);
-}
-.connected-step.is-current {
-  height: 10px;
-  background: var(--connected-current-step);
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-/* Under review is striped, so the state never rests on colour alone. */
-.connected-step.is-under-review {
-  background: repeating-linear-gradient(135deg, var(--connected-warning-line) 0 4px, var(--warning-soft) 4px 8px);
-}
-.connected-step.is-optional-help {
-  background: var(--surface-2);
 }
 .connected-visually-hidden {
   position: absolute !important;

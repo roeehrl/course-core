@@ -226,9 +226,9 @@ test("the course page, a lesson and its check are dark throughout, readable and 
   await expect(start).toBeVisible();
   await audit(page, "course page");
   await start.click();
-  await expect(page.getByRole("button", { name: "Mark this part read", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I've read this · continue", exact: true })).toBeVisible();
   await audit(page, "lesson");
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await expect(page.getByRole("radio", { name: "2", exact: true })).toBeVisible();
   await audit(page, "check");

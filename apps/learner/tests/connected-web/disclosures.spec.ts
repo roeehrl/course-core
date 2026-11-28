@@ -26,7 +26,7 @@ async function openLessonWithHelp(page: Page) {
     page.getByRole("heading", { name: "Minimum", exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   const resources = page.locator("details.connected-resources");
   await expect(resources).toBeVisible();
@@ -99,15 +99,14 @@ test("the Unverified label is a button that opens a note, not a disclosure; the 
   await page
     .getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ })
     .click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   const label = page.getByRole("button", { name: /^Unverified: this part/ });
   await expect(label).toBeVisible();
   await expect(label).toHaveAttribute("aria-haspopup", "dialog");
   await expect(label).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator("details .cc-ai-unverified, summary .cc-ai-unverified")).toHaveCount(0);
-  // "Review your reading" is a disclosure: one chevron, following its state.
-  const markers = await expectOneIndicatorEach(page);
-  expect(markers.map((marker) => marker.label).join(" | ")).not.toContain("Unverified");
+  // Re-reading is on the step row now: the lesson page has no disclosure left at this point.
+  await expect(page.locator(".connected-lesson details")).toHaveCount(0);
   await label.click();
   await expect(label).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("dialog", { name: "About this AI-written part" })).toBeVisible();

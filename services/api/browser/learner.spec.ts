@@ -104,7 +104,7 @@ test("an unavailable or blocked YouTube video becomes a written route without le
     // The pending step is unchanged and still actionable.
     await expect(page.getByRole("heading", { name: "Minimum", exact: true })).toBeVisible();
     await expect(progressText).toHaveText(before!);
-    await expect(page.getByRole("button", { name: "Mark this part read", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "I've read this · continue", exact: true })).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).exclude("iframe").analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await page.context().clearCookies();

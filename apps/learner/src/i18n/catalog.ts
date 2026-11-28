@@ -71,6 +71,7 @@ import en_lessonRecovery from "./messages/en/lessonRecovery.json";
 import en_lessonSteps from "./messages/en/lessonSteps.json";
 import en_loadingLine from "./messages/en/loadingLine.json";
 import en_localeSwitcher from "./messages/en/localeSwitcher.json";
+import en_readingSettings from "./messages/en/readingSettings.json";
 import en_longAnswerComposer from "./messages/en/longAnswerComposer.json";
 import en_markdownContent from "./messages/en/markdownContent.json";
 import en_mathText from "./messages/en/mathText.json";
@@ -203,6 +204,7 @@ import he_lessonRecovery from "./messages/he/lessonRecovery.json";
 import he_lessonSteps from "./messages/he/lessonSteps.json";
 import he_loadingLine from "./messages/he/loadingLine.json";
 import he_localeSwitcher from "./messages/he/localeSwitcher.json";
+import he_readingSettings from "./messages/he/readingSettings.json";
 import he_longAnswerComposer from "./messages/he/longAnswerComposer.json";
 import he_markdownContent from "./messages/he/markdownContent.json";
 import he_mathText from "./messages/he/mathText.json";
@@ -337,6 +339,7 @@ export const en = {
   lessonSteps: en_lessonSteps,
   loadingLine: en_loadingLine,
   localeSwitcher: en_localeSwitcher,
+  readingSettings: en_readingSettings,
   longAnswerComposer: en_longAnswerComposer,
   markdownContent: en_markdownContent,
   mathText: en_mathText,
@@ -471,6 +474,7 @@ export const he: PartialCatalog<typeof en> = {
   lessonSteps: he_lessonSteps,
   loadingLine: he_loadingLine,
   localeSwitcher: he_localeSwitcher,
+  readingSettings: he_readingSettings,
   longAnswerComposer: he_longAnswerComposer,
   markdownContent: he_markdownContent,
   mathText: he_mathText,

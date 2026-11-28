@@ -22,7 +22,7 @@ test("independently verified new teaching is visible on the linear lesson and su
   await page.goto(`/#signin=${(await session.json()).token}`);
   await openCurrentLesson(page);
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await expect(
     page.getByText("Minimum of [31, -14, 9] is -14.", { exact: true }),
@@ -86,7 +86,7 @@ test("rejected teaching is repaired and its optional activity record distinguish
   await page.goto(`/#signin=${(await session.json()).token}`);
   await openCurrentLesson(page);
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await expect(
     page.getByText("Minimum of [31, -14, 9] is -14.", { exact: true }),
@@ -226,7 +226,7 @@ test("a learner downloads their data and then erases this course's learning data
     .click();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await enterNextLesson(page);
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   // The read is committed (the next part is offered) before the profile opens, so
   // its revision refresh cannot reload the profile panels underneath the click.
   await expect(page.getByRole("button", { name: "Start the next check →", exact: true })).toBeVisible();
@@ -281,7 +281,7 @@ test("a learner connects an external agent with a scoped key, and disconnecting 
     .click();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await enterNextLesson(page);
-  await expect(page.getByRole("button", { name: "Mark this part read", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I've read this · continue", exact: true })).toBeVisible();
   await openProfile(page);
   // Connected agents wait behind "Advanced" in My profile.
   await page.getByText("Advanced", { exact: true }).click();
@@ -389,7 +389,7 @@ test("a written explanation waits for an independent reviewer before the gate ca
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await declinePlacement(page);
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).first().click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await page.getByRole("radio", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Check", exact: true }).click();
@@ -439,7 +439,7 @@ test("a reviewer's neutral question continues the written answer as a conversati
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await declinePlacement(page);
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).first().click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
   await page.getByRole("radio", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Check", exact: true }).click();
@@ -478,7 +478,7 @@ test("a learner sees why their course changed and can hide and restore an option
   const session = await request.post("/test/model-session", { data: { generated: true, optional: true } });
   await page.goto(`/#signin=${(await session.json()).token}`);
   await openCurrentLesson(page);
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   const teaching = page.getByText("Minimum of [31, -14, 9] is -14.", { exact: true });
   await expect(teaching).toBeVisible();
   await openProfile(page);

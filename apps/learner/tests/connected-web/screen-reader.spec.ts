@@ -42,7 +42,7 @@ test("a lesson read in document order: landmarks, headings, named controls, focu
   await expect(part).toBeVisible();
   const reading = await part.ariaSnapshot();
   expect(reading).not.toMatch(/\\\(|\\\[|\$\$/);
-  expect(reading).toMatch(/button "Mark this part read"/);
+  expect(reading).toMatch(/button "I've read this · continue"/);
 
   // Every control in the lesson has a name a reader can announce.
   const lesson = await tree(page, ".connected-lesson-keeper");
@@ -50,7 +50,7 @@ test("a lesson read in document order: landmarks, headings, named controls, focu
 
   // Step 7: marking the part read with the keyboard keeps focus in the lesson, not at the page top:
   // it moves to what comes next (here the check, the lesson's only part being read).
-  await part.getByRole("button", { name: "Mark this part read" }).focus();
+  await part.getByRole("button", { name: "I've read this · continue" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Start the next check →", exact: true })).toBeVisible();
   await expect(page.locator("#connected-check-title")).toBeFocused();
@@ -93,7 +93,7 @@ test("keyboard Tab order follows the reading order of the lesson and never gets 
     .click();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).click();
-  await expect(page.getByRole("button", { name: "Mark this part read" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I've read this · continue" })).toBeVisible();
   // Tab from the lesson heading until the required step; every stop is a named, visible control
   // and the stops inside the lesson come in document order.
   const seen: { name: string; order: number }[] = [];
@@ -111,9 +111,9 @@ test("keyboard Tab order follows the reading order of the lesson and never gets 
     expect(stop.visible, `focused control ${stop.name} is visible`).toBe(true);
     expect(stop.name.length, "focused control has a name").toBeGreaterThan(0);
     if (stop.inLesson) seen.push({ name: stop.name, order: stop.order });
-    if (stop.name === "Mark this part read") break;
+    if (stop.name === "I've read this · continue") break;
   }
-  expect(seen.at(-1)?.name).toBe("Mark this part read");
+  expect(seen.at(-1)?.name).toBe("I've read this · continue");
   const orders = seen.map((s) => s.order);
   expect(orders).toEqual([...orders].sort((a, b) => a - b));
 });

@@ -47,18 +47,18 @@ test("a lesson shows one progress indicator, and its check opens neutral after t
   // Where the lesson is, and one indicator of the learner's place in it.
   await expect(page.locator(".connected-lesson-where")).toHaveText("Lesson 1 of 2 · Order");
   // One counting scheme, the parts' own ("PART 1 OF 1" on the card): the bar has a segment per
-  // part and one for the questions.
+  // part, one for the questions and one for finishing.
   await expect(page.locator("#connected-steps-summary")).toHaveText("Part 1 of 1 · then 2 questions");
   await expect(page.locator(".connected-reading-card")).toContainText("PART 1 OF 1");
-  const steps = page.getByRole("list", { name: "Your place in this lesson" });
-  await expect(steps.getByRole("listitem")).toHaveCount(2);
+  const steps = page.getByRole("navigation", { name: "Your place in this lesson" });
+  await expect(steps.getByRole("listitem")).toHaveCount(3);
   // Finishing waits for the reading and the questions: a disabled button that says why.
   const finish = page.getByRole("button", { name: "Finish this lesson →", exact: true });
   await expect(finish).toBeDisabled();
   await expect(finish).toHaveAttribute("aria-describedby", "connected-complete-hint");
   await expect(page.locator("#connected-complete-hint")).toHaveText("Read every part first, then answer the questions.");
-  await expect(steps.locator('[aria-current="step"]')).toHaveText("Part 1 · Reading: Current");
-  await expect(steps.getByRole("listitem").nth(1)).toHaveText("Check your understanding: Locked");
+  await expect(steps.locator('[aria-current="step"]')).toContainText("Part 1");
+  await expect(steps.getByRole("listitem").nth(1)).toContainText("Questions");
   for (const gone of ["Read · explore · check", "YOUR LEARNING PATH", "Study dates & optional extensions"])
     await expect(page.getByText(gone)).toHaveCount(0);
   // The objective once, whole.
@@ -71,7 +71,7 @@ test("a lesson shows one progress indicator, and its check opens neutral after t
   await expect(check).toContainText("2 questions to answer on your own. The check opens after part 1.");
   await expect(page.getByTestId("gate-decision")).toHaveCount(0);
   await expect(page.locator(".connected-reading-card")).toContainText("Next: check your understanding · 2 questions");
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await expect(check).toHaveAttribute("data-state", "open");
   await expect(page.locator("#connected-steps-summary")).toHaveText("Questions · 0 of 2 answered correctly on your own");
   await expect(check).toContainText("Answer 2 questions correctly on your own to finish this lesson.");

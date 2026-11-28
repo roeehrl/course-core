@@ -30,7 +30,7 @@ test("versioned gate: decision status and next steps, abstention, confidence, pr
   await expect(page.locator("section.connected-placement")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Explore placement ↗" })).toHaveCount(0);
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).first().click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
 
   // A checkpoint not tried yet reads neutral: how many questions, no decision and no suggestions.
   await expect(page.locator(".connected-check")).toContainText("Answer 2 questions correctly on your own to finish this lesson.");
@@ -114,7 +114,7 @@ test("gate review: a learner asks for a review, staff uphold it, then authorize 
   await expect(page.locator("section.connected-placement")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Explore placement ↗" })).toHaveCount(0);
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).first().click();
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await expect(page.locator(".connected-check")).toHaveAttribute("data-state", "open");
   await expect(panel(page)).toHaveCount(0);
   const enrollment = (await (await page.request.get("/api/enrollments")).json())[0].id as string;

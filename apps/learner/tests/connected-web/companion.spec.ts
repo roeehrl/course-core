@@ -39,7 +39,7 @@ test("real saved companion message survives a reload with the answer draft and i
     .boundingBox();
   expect(mainHeading!.y).toBeLessThan(220);
   await page
-    .getByRole("button", { name: "Mark this part read", exact: true })
+    .getByRole("button", { name: "I've read this · continue", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Start the next check →", exact: true })

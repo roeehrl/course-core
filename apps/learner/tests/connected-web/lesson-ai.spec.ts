@@ -72,7 +72,7 @@ async function settled(locator: ReturnType<Page["locator"]>) {
 async function readParts(page: Page, parts: number[]) {
   for (const part of parts) {
     await expect(page.getByRole("article", { name: `Reading part ${part}` })).toBeVisible();
-    await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+    await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   }
 }
 

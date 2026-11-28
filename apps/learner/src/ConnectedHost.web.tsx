@@ -34,6 +34,8 @@ import { LocaleSwitcher } from "./components/LocaleSwitcher";
 import { useI18n, useT, type MessageKey, type Translate } from "./i18n";
 import { useLocaleControl } from "./i18n/LocaleProvider";
 import { fetchServerLocale, saveServerLocale } from "./i18n/localeApi";
+import { ReadingSettings } from "./connected/ReadingSettings.web";
+import { STANDARD_READING, applyReading, fetchReading, sameReading, saveReading, storeReading, storedReading, type ReadingPreferences } from "./connected/readingPreferences";
 import { isSupportedLocale, type AppLocale } from "@course-core/i18n";
 import { LearnerMemoryPanel } from './components/LearnerMemoryPanel';
 import { createMemoryClient } from './client/memoryClient';
@@ -239,6 +241,22 @@ export function ConnectedHost({ companionClient }: ConnectedHostProps = {}) {
   useHeaderHeight(hostRef);
   // In the compact layout the lesson scrolls in its own pane; otherwise in the window.
   useKeyboardInset(hostRef, () => (compactPage ? document.querySelector(".connected-main") : null));
+  // Reading settings: applied from this device at once, then from the account; a change shows
+  // immediately and is saved to the account shortly after the last one.
+  const [reading, setReading] = useState<ReadingPreferences>(() => storedReading() ?? STANDARD_READING);
+  useLayoutEffect(() => applyReading(reading), [reading]);
+  const readingSave = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const adoptReading = (next: ReadingPreferences) => {
+    setReading(next);
+    storeReading(sameReading(next, STANDARD_READING) ? null : next);
+  };
+  const changeReading = (next: ReadingPreferences) => {
+    adoptReading(next);
+    clearTimeout(readingSave.current);
+    readingSave.current = setTimeout(() => {
+      void saveReading(initialApi.request, sameReading(next, STANDARD_READING) ? null : next).catch(() => {});
+    }, 500);
+  };
   const [account, setAccount] = useState<Account>(),
     [ready, setReady] = useState(false),
     [loginCodes, setLoginCodes] = useState(false),
@@ -682,6 +700,14 @@ export function ConnectedHost({ companionClient }: ConnectedHostProps = {}) {
       .then((serverLocale) => {
         const save = localeControl.adoptServer(serverLocale);
         if (save) void saveServerLocale(initialApi.request, save).catch(() => {});
+      })
+      .catch(() => {});
+    // The account's reading settings win; a choice made on this device before they existed is saved.
+    void fetchReading(initialApi.request)
+      .then((fromAccount) => {
+        const local = storedReading();
+        if (fromAccount) adoptReading(fromAccount);
+        else if (local && !sameReading(local, STANDARD_READING)) void saveReading(initialApi.request, local).catch(() => {});
       })
       .catch(() => {});
     const [saved, workspaces] = await Promise.all([
@@ -1140,6 +1166,7 @@ export function ConnectedHost({ companionClient }: ConnectedHostProps = {}) {
           {account && (
             <div className="connected-header-actions">
             {/* Bell, then the companion trigger beside the account menu (final design §2.1). */}
+            <ReadingSettings value={reading} onChange={changeReading} />
             <LearnerNotifications
               request={api.request}
               onOpen={(target) =>

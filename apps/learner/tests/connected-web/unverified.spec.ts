@@ -19,7 +19,7 @@ test("generated teaching carries an inline Unverified label that leads to its pe
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).click();
   // The authored first part is not labelled.
   await expect(page.locator(".connected-reading-card .connected-unverified")).toHaveCount(0);
-  await page.getByRole("button", { name: "Mark this part read", exact: true }).click();
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
   await expect(page.getByText("Minimum of [31, -14, 9] is -14.", { exact: true })).toBeVisible();
   const label = page.locator(".connected-reading-card .connected-unverified > button");
   await expect(label).toBeVisible();

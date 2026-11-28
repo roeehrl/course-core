@@ -61,15 +61,20 @@ const RenderContext = createContext<"lesson" | "reply">("lesson");
 /** Web: a size the stylesheet can change (the focus view sets reading type, §2.2). */
 const cssSize = (property: string, fallback: number) =>
   (Platform.OS === "web" ? `var(${property}, ${fallback}px)` : fallback) as unknown as number;
+/** Lesson text: the reading size the learner chose (readingPreferences.ts sets the properties on the
+ * page; .connected-prose passes them on). Outside a lesson's prose it stays 16/25. */
+const lessonText = (): TextStyle => ({ color: colors.ink, fontSize: cssSize("--cc-lesson-size", 16), lineHeight: cssSize("--cc-lesson-line", 25) });
+const scaled = (property: string, fallback: number, factor: number, native: number) =>
+  (Platform.OS === "web" ? `calc(var(${property}, ${fallback}px) * ${factor})` : native) as unknown as number;
 const replyText = (): TextStyle => ({ color: colors.ink, fontSize: cssSize("--cc-prose-size", 16), lineHeight: cssSize("--cc-prose-line", 26) });
 const headingStyle = (level: number, variant: "lesson" | "reply"): TextStyle =>
   variant === "reply"
     ? { color: colors.ink, fontSize: cssSize("--cc-prose-size", 16), lineHeight: cssSize("--cc-prose-line", 26), fontWeight: "600" }
     : level <= 2
-      ? { color: colors.ink, fontSize: 20, lineHeight: 28, fontWeight: "700" }
+      ? { color: colors.ink, fontSize: scaled("--cc-lesson-size", 16, 1.25, 20), lineHeight: scaled("--cc-lesson-size", 16, 1.75, 28), fontWeight: "700" }
       : level === 3
-        ? { color: colors.ink, fontSize: 18, lineHeight: 26, fontWeight: "600" }
-        : { color: colors.ink, fontSize: 16, lineHeight: 24, fontWeight: "700" };
+        ? { color: colors.ink, fontSize: scaled("--cc-lesson-size", 16, 1.125, 18), lineHeight: scaled("--cc-lesson-size", 16, 1.625, 26), fontWeight: "600" }
+        : { color: colors.ink, fontSize: cssSize("--cc-lesson-size", 16), lineHeight: scaled("--cc-lesson-size", 16, 1.5, 24), fontWeight: "700" };
 const BULLETS = ["•", "◦", "▪"];
 /** `dir` on a react-native-web element (an HTML attribute; native ignores it). */
 const dirProp = (dir: "rtl" | "ltr" | undefined) => (dir ? ({ dir } as object) : {});
@@ -101,7 +106,7 @@ function BlockView({ block, depth, end }: { block: Block; depth: number; end?: B
       const dir = variant === "reply" ? dirProp(textDirection(plainText(block.inline))) : {};
       const split = end?.question ? splitClosingQuestion(block.inline) : undefined;
       return (
-        <Text selectable {...dir} style={variant === "reply" ? [styles.body, replyText()] : styles.body}>
+        <Text selectable {...dir} style={variant === "reply" ? [styles.body, replyText()] : [styles.body, lessonText()]}>
           {split && split.question.length ? (
             <>
               {renderInline(split.lead, "p", rtl)}
@@ -139,7 +144,7 @@ function BlockView({ block, depth, end }: { block: Block; depth: number; end?: B
                 aria-hidden
                 style={[
                   styles.body,
-                  variant === "reply" ? replyText() : null,
+                  variant === "reply" ? replyText() : lessonText(),
                   block.ordered
                     ? { minWidth: 22, color: colors.ink, fontWeight: "600", fontVariant: ["tabular-nums"] }
                     : { width: 14, color: colors.accent, fontWeight: "700", textAlign: "center" },
@@ -242,7 +247,7 @@ function renderInline(nodes: readonly Inline[], key: string, isolate: boolean): 
           <Text
             key={id}
             {...dirProp("ltr")}
-            style={{ fontFamily: "monospace", fontSize: 14, writingDirection: "ltr", color: colors.ink, backgroundColor: colors.surface2, borderRadius: 4, paddingHorizontal: 3 }}
+            style={{ fontFamily: "monospace", fontSize: (Platform.OS === "web" ? "0.875em" : 14) as unknown as number, writingDirection: "ltr", color: colors.ink, backgroundColor: colors.surface2, borderRadius: 4, paddingHorizontal: 3 }}
           >
             {node.text}
           </Text>

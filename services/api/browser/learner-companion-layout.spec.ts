@@ -71,7 +71,7 @@ test("compact companion reserves space without covering reading or activity, inc
   // Layout settles after a resize; wait for it rather than sampling one frame.
   await expect(checkGeometry).toPass({ timeout: 10_000 });
   const read = page.getByRole("button", {
-    name: "Mark this part read",
+    name: "I've read this · continue",
     exact: true,
   });
   // With the sheet open at Half, the lesson above it is still read and used.

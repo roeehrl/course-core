@@ -184,7 +184,7 @@ test("the connected learner stays within its load, navigation and memory budgets
     if ((await box.inputValue()) !== value) await box.fill(value);
     await expect(box).toHaveValue(value);
   };
-  ack.push(await timedAck(page, /^Mark this part read$/, "read"));
+  ack.push(await timedAck(page, /^I've read this · continue$/, "read"));
   await expect(page.getByRole("button", { name: "Start the next check →", exact: true })).toBeVisible();
   ack.push(await timedAck(page, /^Start the next check →$/, "challenges"));
   await expect(page.getByText("Which is smaller?", { exact: true })).toBeVisible();
@@ -202,7 +202,7 @@ test("the connected learner stays within its load, navigation and memory budgets
   await expect(page.getByRole("heading", { name: "Your learning path", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^(Start the course|Start lesson \d+|Continue lesson \d+|Continue learning) →$/ }).click();
   await expect(page.getByRole("heading", { name: "Maximum", exact: true })).toBeVisible();
-  const markRead = page.getByRole("button", { name: "Mark this part read", exact: true });
+  const markRead = page.getByRole("button", { name: "I've read this · continue", exact: true });
   const startCheck = page.getByRole("button", { name: "Start the next check →", exact: true });
   await expect(async () => {
     if (await markRead.count()) await markRead.click({ timeout: 2_000 });

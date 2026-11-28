@@ -1,0 +1,239 @@
+/* In-lesson navigation (cc-nav-): the labelled step row under the lesson title, the re-reading
+ * notice, and Back / Continue at the foot of the reading card. Every state has a shape and words,
+ * never colour alone; the step on screen is marked apart from the learner's place. */
+.cc-nav-rail {
+  max-width: 800px;
+}
+.connected-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  align-items: start;
+}
+.connected-step {
+  min-width: 0;
+}
+.cc-nav-step {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 6px 6px 8px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+button.cc-nav-step:hover {
+  background: var(--surface-2);
+}
+.cc-nav-step.is-static {
+  color: var(--ink-muted);
+}
+.cc-nav-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--connected-track);
+}
+.connected-step.is-completed .cc-nav-bar {
+  background: var(--accent);
+}
+.connected-step.is-place .cc-nav-bar {
+  background: var(--connected-current-step);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* Under review is striped and optional is dashed, so neither rests on colour. */
+.connected-step.is-under-review .cc-nav-bar {
+  background: repeating-linear-gradient(135deg, var(--connected-warning-line) 0 4px, var(--warning-soft) 4px 8px);
+}
+.connected-step.is-optional-help .cc-nav-bar {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.connected-step.is-closed-with-gaps .cc-nav-bar {
+  background: linear-gradient(to right, var(--ink-muted) 50%, var(--connected-track) 50%);
+}
+.cc-nav-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.cc-nav-name > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cc-nav-name .cc-ui-icon {
+  flex: none;
+}
+.connected-step.is-completed .cc-nav-name .cc-ui-icon {
+  color: var(--accent);
+}
+/* A step that opens reads as a link: its name is underlined. */
+button.cc-nav-step .cc-nav-name > span:last-child {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.connected-step.is-place .cc-nav-name,
+.connected-step.is-viewing .cc-nav-name {
+  font-weight: 700;
+}
+.cc-nav-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cc-nav-note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+:lang(he) .cc-nav-note {
+  font-size: 13px;
+  line-height: 18px;
+}
+.connected-step.is-place .cc-nav-note {
+  color: var(--accent);
+  font-weight: 600;
+}
+/* The step on screen while the learner's place is elsewhere: a box in the text colour. */
+.connected-step.is-viewing .cc-nav-step {
+  border-color: var(--ink);
+  background: var(--surface-2);
+}
+.connected-step.is-viewing .cc-nav-note {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cc-nav-rereading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.cc-nav-rereading > p {
+  margin: 0;
+  flex: 1 1 260px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.cc-nav-button {
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cc-nav-button:hover {
+  background: var(--surface-2);
+}
+.cc-nav-button.is-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.cc-nav-button.is-primary:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.cc-nav-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.cc-nav-foot:not(:has(button, p)) {
+  display: none;
+}
+.cc-nav-foot-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  margin-inline-start: auto;
+}
+.cc-nav-foot .connected-next-step {
+  margin: 0;
+}
+.cc-nav-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Narrow windows: the names stay, the second line goes (the summary above the row says where the
+ * learner is), and Continue takes the width beside Back. */
+@media (max-width: 599px) {
+  .connected-steps {
+    gap: 4px;
+  }
+  .cc-nav-step {
+    min-height: 44px;
+    padding: 6px 2px;
+    align-items: stretch;
+  }
+  .cc-nav-name {
+    font-size: 13px;
+    justify-content: center;
+  }
+  .cc-nav-note {
+    display: none;
+  }
+  .cc-nav-foot-next {
+    flex: 1;
+  }
+  .cc-nav-foot .connected-next-step {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .cc-nav-bar {
+    border: 1px solid CanvasText;
+  }
+  .connected-step.is-completed .cc-nav-bar,
+  .connected-step.is-place .cc-nav-bar {
+    background: CanvasText;
+  }
+  .connected-step.is-viewing .cc-nav-step {
+    border-color: Highlight;
+  }
+}
