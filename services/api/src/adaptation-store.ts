@@ -1,3 +1,4 @@
+import { exposedQuestionIds } from './question-exposure.js';
 /**
  * Transactional adaptation service. Parent composition installs @course-core/adaptation,
  * registers the routes, and calls resolveEnrollmentCourse with the RAW immutable release.
@@ -864,7 +865,7 @@ export async function requestFreshQuestion(db: Database, actor: Actor, raw: Fres
     require(adapter.kind === 'numeric' || adapter.kind === 'bank' || adapter.kind === 'code-bank', 'ADAPTER_NOT_A_FRESH_CREATOR', 409);
     const eligibleIds = course.assessments.filter(a => a.familyId === input.familyId && a.objectiveIds.includes(input.objectiveId)
       && gateAssessmentIds(gate!).includes(a.id)).map(a => a.id);
-    const exposures = (await client.query<{ assessment_id: string }>('SELECT assessment_id FROM assessment_challenges WHERE enrollment_id=$1 AND course_digest=$2', [enrollment.id, base.digest])).rows;
+    const exposures = await exposedQuestionIds(client, enrollment.id);
     // A fresh variant is unlocked once the learner has finished an item of this family without
     // succeeding, or has seen every existing item. "Finished without succeeding" is two separate
     // outcomes, never conflated: a decided wrong answer, or an explicit "I don't know yet".
@@ -878,7 +879,7 @@ export async function requestFreshQuestion(db: Database, actor: Actor, raw: Fres
         AND CASE WHEN a.result->>'status'='pending_review' THEN v.decision='not_met' ELSE a.result->'passed'='false'::jsonb END) AS missed,
       EXISTS(SELECT 1 FROM attempts WHERE enrollment_id=$1 AND course_digest=$2 AND family_id=$3
         AND assessment_id=ANY($4::text[]) AND result->'abstained'='true'::jsonb) AS abstained`, [enrollment.id, base.digest, input.familyId, eligibleIds])).rows[0]!;
-    require(finished.missed || finished.abstained || (eligibleIds.length > 0 && eligibleIds.every(id => exposures.some(e => e.assessment_id === id))), 'USE_EXISTING_ASSESSMENT_FIRST', 409);
+    require(finished.missed || finished.abstained || (eligibleIds.length > 0 && eligibleIds.every(id => exposures.includes(id))), 'USE_EXISTING_ASSESSMENT_FIRST', 409);
     const pending = (await client.query<{ id: string }>(`SELECT id FROM assessment_challenges WHERE enrollment_id=$1 AND attempt_id IS NULL
       AND independent_eligible AND expires_at>clock_timestamp() FOR UPDATE`, [enrollment.id])).rows;
     require(!pending.length || input.allowAssessmentAssistance === true, 'ASSESSMENT_HELP_CONSENT_REQUIRED', 409);
@@ -915,7 +916,7 @@ export async function requestFreshQuestion(db: Database, actor: Actor, raw: Fres
         type: 'assessment.assisted', payload: { reason: 'fresh_question_requested', explicitConsent: true, downgradedChallengeIds: pending.map(p => p.id) },
         idempotencyKey: `adaptation-assistance:${enrollment.id}:${input.idempotencyKey}` });
     }
-    const challengeId = randomUUID(), independentEligible = input.mode === 'independent' && !exposures.some(e => e.assessment_id === assessmentId);
+    const challengeId = randomUUID(), independentEligible = input.mode === 'independent' && !exposures.includes(assessmentId);
     await client.query(`INSERT INTO assessment_challenges(id,enrollment_id,episode_id,assessment_id,course_digest,mode,independent_eligible,expires_at,
       adaptation_artifact_digest,adaptation_plan_revision,canonical_assessment_id) VALUES($1,$2,$3,$4,$5,$6,$7,clock_timestamp()+interval '60 minutes',$8,$9,$10)`,
       [challengeId,enrollment.id,episode.id,assessmentId,base.digest,input.mode,independentEligible,artifact.digest,applied.planRevision,artifact.canonicalAssessmentId]);

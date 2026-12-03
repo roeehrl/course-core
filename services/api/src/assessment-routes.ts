@@ -1,3 +1,4 @@
+import { exposedQuestionIds, defectiveQuestionIds } from './question-exposure.js';
 import { randomUUID } from 'node:crypto';
 import { answerMessage } from './answer-messages.js';
 import type { FastifyInstance } from 'fastify';
@@ -71,9 +72,9 @@ export function registerAssessmentRoutes(app: FastifyInstance, db: Database, aut
       const course = context.release.server_bundle, episode = episodes(course).find(row => row.id === input.episodeId);
       requireCondition(episode, 'EPISODE_NOT_FOUND', 404);
       const gate = course.gates.find(row => row.id === episode.gateId), items = gate ? gateItemIds(gate) : [];
-      const exposed = (await client.query<{ assessment_id: string }>('SELECT assessment_id FROM assessment_challenges WHERE enrollment_id=$1', [enrollmentId])).rows.map(row => row.assessment_id);
+      const exposed = await exposedQuestionIds(client, enrollmentId);
       // Items staff marked defective on this release are never issued again on it.
-      const defective = new Set((await client.query<{ assessment_id: string }>('SELECT assessment_id FROM release_defective_items WHERE release_id=$1', [context.enrollment.course_release_id])).rows.map(row => row.assessment_id));
+      const defective = new Set(await defectiveQuestionIds(client, context.release.id));
       requireCondition(!input.assessmentId || !defective.has(input.assessmentId), 'ITEM_DEFECTIVE', 409);
       // The default pick is the next unexposed listed item; a gate conversation is only issued on request.
       const assessmentId = input.assessmentId ?? items.find(candidate => !exposed.includes(candidate) && !defective.has(candidate) && course.assessments.some(a => a.id === candidate));

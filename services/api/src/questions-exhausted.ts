@@ -1,3 +1,4 @@
+import { exposedQuestionIds, defectiveQuestionIds } from './question-exposure.js';
 import type { FastifyInstance } from 'fastify';
 import type { PoolClient } from 'pg';
 import type { Database } from './database.js';
@@ -37,12 +38,12 @@ async function recordExhaustedQuestions(client: PoolClient, context: Context, ep
   const enrollment = context.enrollment;
   const base = (await readRelease(client, enrollment.course_release_id, enrollment.workspace_id))!;
   const registry = await adaptationSummary(client, enrollment, base, context.release.server_bundle);
-  const exposed = (await client.query<{ assessment_id: string }>('SELECT assessment_id FROM assessment_challenges WHERE enrollment_id=$1 AND course_digest=$2',
-    [enrollment.id, base.digest])).rows.map(row => row.assessment_id);
-  const entry = assessmentRecovery(context.release.server_bundle, base.digest, context.progress, context.evidence, exposed, registry.approvedFamilies)
+  const unavailable = [...await exposedQuestionIds(client, context.enrollment.id), ...await defectiveQuestionIds(client, base.id)];
+  const entry = assessmentRecovery(context.release.server_bundle, base.digest, context.progress, context.evidence, unavailable, registry.approvedFamilies)
     .find(row => row.episodeId === episodeId);
   // Only the real state is reported: a lesson with a fresh question to offer, or none needed, is refused.
-  requireCondition(entry && !entry.freshCheck, 'QUESTIONS_AVAILABLE', 409);
+  const active = await client.query('SELECT 1 FROM assessment_challenges WHERE enrollment_id=$1 AND episode_id=$2 AND course_digest=$3 AND independent_eligible AND attempt_id IS NULL AND expires_at>now() LIMIT 1', [enrollment.id, episodeId, base.digest]);
+  requireCondition(entry && !entry.freshCheck && !active.rowCount, 'QUESTIONS_AVAILABLE', 409);
   const idempotencyKey = `questions-exhausted:${episodeId}:${base.digest}`;
   const seen = (await client.query('SELECT 1 FROM learning_events WHERE enrollment_id=$1 AND idempotency_key=$2', [enrollment.id, idempotencyKey])).rowCount;
   if (!seen) {

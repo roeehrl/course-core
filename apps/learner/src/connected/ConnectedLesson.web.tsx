@@ -45,6 +45,7 @@ export interface ConnectedLessonProps {
   check: CheckCommands;
   /** The lesson needs another independent question and none is left: tells the course team (the
    * server checks the state and notifies staff once). Resolves true once they were told. */
+  onCourseMap?: () => void;
   onQuestionsExhausted?: (episodeId: string) => Promise<boolean>;
   /** Staff-only tools for this lesson (the debug inspector), shown small in the lesson's header. */
   staffTools?: React.ReactNode;
@@ -502,6 +503,7 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
               onGateAction={props.onGateAction}
               onGateReview={props.onGateReview}
               onRefresh={props.onRefresh}
+              onCourseMap={props.onCourseMap}
               onQuestionsExhausted={props.onQuestionsExhausted}
             />
           )}

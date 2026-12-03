@@ -220,6 +220,13 @@ describe('verified adaptation transactions on real PostgreSQL',()=> {
       payload: { expectedRevision: await rev(f.enrollmentId), idempotencyKey: randomUUID(), episodeId: 'min', assessmentId, mode: 'independent' } });
     expect(issued.statusCode, issued.body).toBe(200); return issued.json().challengeId as string;
   };
+  it('allows a fresh variant when the only exposure in its family expired on a previous release', async () => {
+    const f = await fresh(), old = await issue(f, 'min-b');
+    await db.query("UPDATE assessment_challenges SET course_digest=$2, issued_at=now()-interval '2 hours', expires_at=now()-interval '1 hour' WHERE id=$1", [old, '1'.repeat(64)]);
+    const generated = await postFresh(f, await payload(f));
+    expect(generated.statusCode, generated.body).toBe(200);
+    expect(generated.json().independentEligible).toBe(true);
+  });
   it('"I don\'t know yet" unlocks a fresh variant as an abstention, with no failed evidence and no wrong answer recorded',async()=>{
     const f=await fresh({configureCourse:withSecondSelectItem}),challengeId=await issue(f,'min-b');
     // Seeing one of two items, without answering, is not enough: the other item is still fresh.

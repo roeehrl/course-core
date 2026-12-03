@@ -166,7 +166,7 @@ describe("lesson check with \"I don't know\", confidence and the gate decision",
     expect(onQuestionsExhausted).toHaveBeenCalledWith("intro");
     expect(screen.queryByText(/qualified recovery check/)).toBeNull();
     await act(async () => tell(true));
-    expect(notice).toHaveTextContent("Your course team knows and can add more questions.");
+    expect(notice).toHaveTextContent("Your report was saved for course staff to review.");
     expect(notice.querySelector('svg[data-icon="check"]')).not.toBeNull();
     expect(onQuestionsExhausted).toHaveBeenCalledTimes(1);
   });

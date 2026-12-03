@@ -1,3 +1,4 @@
+import { exposedQuestionIds, defectiveQuestionIds } from './question-exposure.js';
 import { closedRecordNotices } from './closed-record.js';
 import type { PoolClient } from 'pg';
 import { checkActions } from '@course-core/policy';
@@ -96,10 +97,10 @@ export async function learnerSnapshot(client: PoolClient, context: EnrollmentCon
   course.media = course.media.filter(media => blocks.some(block => block.type === 'media' && block.mediaId === media.id));
   // A lesson's counted question comes before a practice one (the app shows the first): after "Get a
   // fresh check" on a practice question, the fresh one is the one shown.
-  const challenges = (await client.query<{ id: string; episode_id: string; assessment_id: string; mode: string; independent_eligible: boolean; assistance: string; assistance_reason: string | null; expires_at: Date }>(`SELECT id,episode_id,assessment_id,mode,independent_eligible,assistance,assistance_reason,expires_at FROM assessment_challenges WHERE enrollment_id=$1 AND attempt_id IS NULL AND expires_at>now() ORDER BY independent_eligible DESC,issued_at`, [enrollmentId])).rows;
+  const challenges = (await client.query<{ id: string; episode_id: string; assessment_id: string; mode: string; independent_eligible: boolean; assistance: string; assistance_reason: string | null; expires_at: Date }>(`SELECT id,episode_id,assessment_id,mode,independent_eligible,assistance,assistance_reason,expires_at FROM assessment_challenges WHERE enrollment_id=$1 AND course_digest=$2 AND attempt_id IS NULL AND expires_at>now() ORDER BY independent_eligible DESC,issued_at`, [enrollmentId, context.release.digest])).rows;
   const base = (await readRelease(client, context.enrollment.course_release_id, context.enrollment.workspace_id))!;
-  const recoveryRegistry = await adaptationSummary(client, context.enrollment, base, context.release.server_bundle), exposed = (await client.query<{ assessment_id: string }>('SELECT assessment_id FROM assessment_challenges WHERE enrollment_id=$1 AND course_digest=$2', [enrollmentId, base.digest])).rows.map(r => r.assessment_id);
-  const recovery = assessmentRecovery(context.release.server_bundle, base.digest, context.progress, context.evidence, exposed, recoveryRegistry.approvedFamilies);
+  const recoveryRegistry = await adaptationSummary(client, context.enrollment, base, context.release.server_bundle), unavailable = [...await exposedQuestionIds(client, context.enrollment.id), ...await defectiveQuestionIds(client, base.id)];
+  const recovery = assessmentRecovery(context.release.server_bundle, base.digest, context.progress, context.evidence, unavailable, recoveryRegistry.approvedFamilies);
   // What the enrollment's study arm switches off, so the app does not offer it (null: no arm).
   const arm = await studyArmWithin(client, enrollmentId);
   const studyArm = arm ? { label: arm.label, behaviour: arm.behaviour, companion: armOffersRole(arm.behaviour, 'companion'), supervision: armOffersRole(arm.behaviour, 'supervisor'),

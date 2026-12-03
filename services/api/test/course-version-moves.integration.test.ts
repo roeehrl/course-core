@@ -121,6 +121,25 @@ describe("moving learners to a newer course version", () => {
     expect(view.versions.find((v: { releaseId: string }) => v.releaseId === v1).newer).toEqual([{ releaseId: v2, version: "2.0.0" }]);
   });
 
+  it("recovers when an expired question was issued before the move and the other was answered after it", async () => {
+    const who = await session("learner"), id = await enroll(who);
+    const old = await ask(who, id, "min-a");
+    await db.query("UPDATE assessment_challenges SET issued_at=now()-interval '2 hours', expires_at=now()-interval '1 hour' WHERE id=$1", [old]);
+    const move = (await preview(owner, { fromReleaseId: v1, toReleaseId: v2, enrollmentId: id })).json();
+    expect((await confirm(owner, move.moveId, { previewDigest: move.previewDigest, reason: "Updated course" })).statusCode).toBe(200);
+    expect(await releaseOf(id)).toBe(v2);
+    const report = () => call(who, "POST", `/api/enrollments/${id}/recovery/exhausted`, { episodeId: "min" });
+    const question = await ask(who, id, "min-b");
+    expect((await report()).statusCode).toBe(409);
+    expect((await command(who, id, "answers", { challengeId: question, abstain: true })).statusCode).toBe(200);
+    const snapshot = (await call(who, "GET", `/api/enrollments/${id}`)).json();
+    expect(snapshot.recovery).toEqual([{ episodeId: "min", required: true, freshCheck: null }]);
+    expect(snapshot.lessons[0].gate.passed).toBe(false);
+    for (let i = 0; i < 2; i++) expect((await report()).json().told).toBe(true);
+    const events = await db.query("SELECT payload FROM learning_events WHERE enrollment_id=$1 AND event_type='assessment.questions_exhausted'", [id]);
+    expect(events.rows.map(row => row.payload)).toEqual([{ episodeId: "min", courseDigest: snapshot.courseDigest }]);
+  });
+
   it("previews one learner: the passed checkpoint must be passed again, evidence stays with v1, the new lesson gets a scope", async () => {
     const { who, id } = await passedFirstLesson("Maya");
     const evidenceBefore = (await db.query("SELECT a.course_digest FROM evidence e JOIN attempts a ON a.id=e.attempt_id WHERE e.enrollment_id=$1", [id])).rows;

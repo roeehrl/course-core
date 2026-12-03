@@ -149,7 +149,7 @@ async function exhaustedQuestionsCondition(client: Sql, workspaceId: string, cat
   const row = (await client.query<{ learners: number; lessons: number; latest: Date | null }>(
     `SELECT count(DISTINCT l.enrollment_id)::int AS learners,count(DISTINCT l.payload->>'episodeId')::int AS lessons,max(l.created_at) AS latest
       FROM learning_events l JOIN enrollments e ON e.id=l.enrollment_id JOIN course_releases r ON r.id=e.course_release_id
-      WHERE l.workspace_id=$1 AND r.course_key=$2 AND l.event_type='assessment.questions_exhausted' AND l.created_at > $3 AND e.status='active'
+      WHERE l.workspace_id=$1 AND r.course_key=$2 AND l.payload->>'courseDigest'=r.digest AND l.event_type='assessment.questions_exhausted' AND l.created_at > $3 AND e.status='active'
         AND NOT EXISTS (SELECT 1 FROM episode_progress p WHERE p.enrollment_id=l.enrollment_id AND p.episode_id=l.payload->>'episodeId' AND p.state IN ('completed','placed'))`,
     [workspaceId, catalog.course_key, new Date(now.getTime() - EXHAUSTED_WINDOW_MS)])).rows[0]!;
   if (!row.learners) return null;

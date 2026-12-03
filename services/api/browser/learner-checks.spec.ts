@@ -425,3 +425,26 @@ test("a slower, older progress refresh never removes the check a learner is answ
   await expect(page.getByRole("region", { name: "Your written answers" }).getByText("Waiting for review")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("an exhausted checkpoint records the report and opens the course map without granting credit", async ({ page, request }, testInfo) => {
+  const signed = await request.post("/test/quick-answer-session", { data: { items: 1 } });
+  await page.goto(`/#signin=${(await signed.json()).token}`);
+  await page.getByRole("button", { name: "Open course", exact: true }).click();
+  await page.getByRole("button", { name: "Start course", exact: true }).click();
+  await enterNextLesson(page);
+  await page.getByRole("button", { name: "I've read this · continue", exact: true }).click();
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Start the next check →", exact: true }).click();
+    await page.getByRole("button", { name: /^I don't know yet/ }).click();
+  }
+  const notice = page.getByTestId("questions-exhausted");
+  await expect(notice).toContainText("Your report was saved");
+  await expect(page.getByRole("button", { name: "Start the next check →" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Finish this lesson →" })).toBeDisabled();
+  const map = page.getByRole("button", { name: "View course lessons" });
+  await map.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath("exhausted-checkpoint.png") });
+  await map.click();
+  await expect(notice).toBeHidden();
+  await expect(page.getByRole("button", { name: "View course lessons" })).toBeHidden();
+});
