@@ -270,7 +270,7 @@ describe("course policy settings", () => {
     // Save is always in view, and says why it cannot be pressed yet.
     expect(
       screen.getByRole("button", {
-        name: "Save settings for new enrollments",
+        name: "Save course settings",
       }),
     ).toBeDisabled();
     expect(
@@ -296,7 +296,7 @@ describe("course policy settings", () => {
       "Course moved to New York",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Save settings for new enrollments" }),
+      screen.getByRole("button", { name: "Save course settings" }),
     );
     expect(await screen.findByText("Policy settings saved.")).toBeVisible();
     expect(vi.mocked(client.savePolicySettings!)).toHaveBeenCalledWith(

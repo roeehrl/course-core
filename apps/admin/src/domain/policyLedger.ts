@@ -24,6 +24,7 @@ export type ExtensionPoolConfig = z.infer<typeof extensionPoolConfigSchema>;
 export const assessmentPolicySchema = z.object({
   /** Graded attempts a learner gets at one check; null is no limit. */
   maxGradedAttemptsPerCheck: z.number().int().min(1).max(100).nullable(),
+  allowReadAheadOnExhaustion: z.boolean().optional(),
   /** Minutes to wait after a graded attempt that did not pass. */
   retryCooldownMinutes: z.number().int().min(0).max(10_080),
 });

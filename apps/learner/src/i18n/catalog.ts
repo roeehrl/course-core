@@ -97,6 +97,7 @@ import en_profile from "./messages/en/profile.json";
 import en_profileDetails from "./messages/en/profileDetails.json";
 import en_profileEditor from "./messages/en/profileEditor.json";
 import en_pythonRunner from "./messages/en/pythonRunner.json";
+import en_readAhead from "./messages/en/readAhead.json";
 import en_readingSettings from "./messages/en/readingSettings.json";
 import en_recovered from "./messages/en/recovered.json";
 import en_replyActions from "./messages/en/replyActions.json";
@@ -230,6 +231,7 @@ import he_profile from "./messages/he/profile.json";
 import he_profileDetails from "./messages/he/profileDetails.json";
 import he_profileEditor from "./messages/he/profileEditor.json";
 import he_pythonRunner from "./messages/he/pythonRunner.json";
+import he_readAhead from "./messages/he/readAhead.json";
 import he_readingSettings from "./messages/he/readingSettings.json";
 import he_recovered from "./messages/he/recovered.json";
 import he_replyActions from "./messages/he/replyActions.json";
@@ -365,6 +367,7 @@ export const en = {
   profileDetails: en_profileDetails,
   profileEditor: en_profileEditor,
   pythonRunner: en_pythonRunner,
+  readAhead: en_readAhead,
   readingSettings: en_readingSettings,
   recovered: en_recovered,
   replyActions: en_replyActions,
@@ -500,6 +503,7 @@ export const he: PartialCatalog<typeof en> = {
   profileDetails: he_profileDetails,
   profileEditor: he_profileEditor,
   pythonRunner: he_pythonRunner,
+  readAhead: he_readAhead,
   readingSettings: he_readingSettings,
   recovered: he_recovered,
   replyActions: he_replyActions,

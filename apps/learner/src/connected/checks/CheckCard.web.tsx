@@ -20,6 +20,7 @@ import { highlightBlock } from "../ui/highlight";
 import { UnverifiedBadge, type UnverifiedContent } from "../unverified.web";
 import { CheckFeedback } from "./CheckFeedback.web";
 import { ExplanationPanel, SolutionViewed } from "./ExplanationPanel.web";
+import { ReadAhead } from "./ReadAhead.web";
 import { HelpRow } from "./HelpRow.web";
 import { HintArea, HintButton, NO_HINTS, hintLevels, type HintProgress } from "./HintLadder.web";
 import { ReplyNudge } from "./ReplyNudge.web";
@@ -52,6 +53,7 @@ export interface CheckCardProps {
   onGateAction?: (action: NextAction) => void;
   onGateReview?: (reason: string) => Promise<unknown>;
   onRefresh: () => void;
+  onCourseMap?: () => void;
   onQuestionsExhausted?: (episodeId: string) => Promise<boolean>;
 }
 
@@ -88,6 +90,7 @@ export function CheckCard({
   onGateAction,
   onGateReview,
   onRefresh,
+  onCourseMap,
   onQuestionsExhausted,
 }: CheckCardProps) {
   const t = useT();
@@ -211,7 +214,8 @@ export function CheckCard({
     [challengeId, episode.id],
   );
   // A checkpoint the learner has not engaged with yet reads neutral: no decision, no suggestions.
-  const engaged = answeredHere || Boolean(gate && (
+  const exhausted = !challenge && Boolean(recovery?.required && !recovery.freshCheck);
+  const engaged = exhausted || answeredHere || Boolean(gate && (
     (gate.status && gate.status !== "needs_evidence") || gate.passed || gate.review || gate.exception ||
     gate.objectives.some((objective) => objective.families.length > 0) ||
     (gate.criterionResults ?? []).some((criterion) => criterion.met !== false)));
@@ -328,7 +332,7 @@ export function CheckCard({
       : t("checkCard.answer.check");
     return (
       <div className="cc-check-question" ref={questionBlock}>
-        <KindLine challenge={shown} server={server} episodeId={episode.id} pending={pending} onFreshCheck={() => check.onStart()} />
+        {!settled && <KindLine challenge={shown} server={server} episodeId={episode.id} pending={pending} onFreshCheck={() => check.onStart()} />}
         {unverified?.questions.has(shown.question.id) && (
           <UnverifiedBadge
             what="question"
@@ -530,7 +534,11 @@ export function CheckCard({
       {challenge ? null : progress?.gate?.passed ? (
         <Notice>{t("checkCard.check.complete")}</Notice>
       ) : waitingForReading ? null : recovery?.required && !recovery.freshCheck ? (
-        <QuestionsExhausted episodeId={episode.id} onReport={onQuestionsExhausted} />
+        <>
+          <QuestionsExhausted episodeId={episode.id} onReport={onQuestionsExhausted} />
+          {recovery.readAhead && <ReadAhead key={recovery.readAhead.episodeId} preview={recovery.readAhead} />}
+          {onCourseMap && <Button label={t("lessonRecovery.courseMap")} onPress={onCourseMap} />}
+        </>
       ) : (
         recovery?.freshCheck ? (
           <FreshCheckButton minutes={recovery.freshCheck.plannedMinutes} disabled={pending || blockedMedia} onPress={() => check.onStart()} />

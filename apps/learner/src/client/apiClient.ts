@@ -70,6 +70,11 @@ export interface CourseVersionOffer {
   personalChanges: { count: number; items: { episodeId: string; title: string; kind: string }[] };
   keeps: { lessons: number; checkpointsCarried: number; checkpointsAgain: number; removed: number };
 }
+export interface ReadingPreview {
+  episodeId: string;
+  title: string;
+  blocks: { id: string; markdown: string }[];
+}
 export interface ServerSnapshot {
   enrollmentId: string;
   revision: number;
@@ -77,7 +82,7 @@ export interface ServerSnapshot {
   courseDigest: string;
   planRevision?:number;
   adaptationRequirements?: { episodeId: string; blockId: string; classification: "required" | "optional"; insertedEpisode?: boolean }[];
-  recovery?:{episodeId:string;required:true;freshCheck:{objectiveId:string;familyId:string;plannedMinutes:number;additionalEpisodes:number}|null}[];
+  recovery?:{episodeId:string;required:true;readAhead?:ReadingPreview|null;freshCheck:{objectiveId:string;familyId:string;plannedMinutes:number;additionalEpisodes:number}|null}[];
   status: string;
   complete: boolean;
   closureReport?: ClosureReport | null;

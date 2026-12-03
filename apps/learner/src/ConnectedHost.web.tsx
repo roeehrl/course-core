@@ -1594,6 +1594,7 @@ export function ConnectedHost({ companionClient }: ConnectedHostProps = {}) {
                   blockId={block.scope === readingScope ? block.id : undefined} windowSize={size} />
               ) : undefined}
               components={components}
+              onCourseMap={() => setEpisodeId(undefined)}
               onQuestionsExhausted={reportQuestionsExhausted}
               pendingChanges={
                 <PendingChangesNotice

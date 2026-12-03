@@ -103,7 +103,10 @@ describe("assessment policy in course policy settings", () => {
           },
         }),
       ),
-      savePolicySettings: vi.fn(),
+      savePolicySettings: vi.fn(
+        async (_id: string, input: { settings: PolicySettings }) =>
+          view({ revision: 1, source: "configured", settings: input.settings }),
+      ),
     } as unknown as AdminClient;
     render(<PolicySettingsCard client={client} courseId="course-1" canWrite />);
     expect(
@@ -114,6 +117,11 @@ describe("assessment policy in course policy settings", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Edit course settings" }),
     );
+    const readAhead = screen.getByRole("checkbox", {
+      name: /Allow reading ahead/,
+    });
+    expect(readAhead).toBeChecked();
+    await userEvent.click(readAhead);
     await userEvent.type(
       screen.getByLabelText("Graded attempts per check"),
       "3",
@@ -143,9 +151,31 @@ describe("assessment policy in course policy settings", () => {
       "course-1",
       {
         ...settings,
-        assessment: { maxGradedAttemptsPerCheck: 3, retryCooldownMinutes: 45 },
+        assessment: {
+          maxGradedAttemptsPerCheck: 3,
+          retryCooldownMinutes: 45,
+          allowReadAheadOnExhaustion: false,
+        },
       },
     );
+    await userEvent.type(
+      screen.getByLabelText("Reason for this change"),
+      "Keep reading in sequence",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Save course settings" }),
+    );
+    expect(
+      await screen.findByText(
+        "Reading ahead after question exhaustion is disabled.",
+      ),
+    ).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Edit course settings" }),
+    );
+    expect(
+      screen.getByRole("checkbox", { name: /Allow reading ahead/ }),
+    ).not.toBeChecked();
     // Emptying the limit means no limit again.
     await userEvent.clear(screen.getByLabelText("Graded attempts per check"));
     expect(
