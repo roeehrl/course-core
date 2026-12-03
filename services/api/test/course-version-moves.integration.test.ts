@@ -133,7 +133,7 @@ describe("moving learners to a newer course version", () => {
     expect((await report()).statusCode).toBe(409);
     expect((await command(who, id, "answers", { challengeId: question, abstain: true })).statusCode).toBe(200);
     const snapshot = (await call(who, "GET", `/api/enrollments/${id}`)).json();
-    expect(snapshot.recovery).toEqual([{ episodeId: "min", required: true, freshCheck: null }]);
+    expect(snapshot.recovery).toMatchObject([{ episodeId: "min", required: true, freshCheck: null }]);
     expect(snapshot.lessons[0].gate.passed).toBe(false);
     for (let i = 0; i < 2; i++) expect((await report()).json().told).toBe(true);
     const events = await db.query("SELECT payload FROM learning_events WHERE enrollment_id=$1 AND event_type='assessment.questions_exhausted'", [id]);

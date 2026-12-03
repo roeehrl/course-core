@@ -19,7 +19,7 @@
   "code.PAUSE_APPLIED": "Approved pause applied to this learner's window.",
   "code.OUTAGE_APPLIED": "Outage adjustment applied to this learner only. Pools and other learners are unchanged.",
   "code.ACCOMMODATION_APPLIED": "Accommodation applied to this learner only. Pools and other learners are unchanged.",
-  "code.POLICY_SETTINGS_SAVED": "Policy settings saved. They apply to new enrollments; existing learners keep their current terms.",
+  "code.POLICY_SETTINGS_SAVED": "Policy settings saved. Reading ahead applies immediately to all enrollments. Other changes apply to new enrollments.",
   "code.OFFER_APPROVED": "Approved. The learner's accepted terms were granted and the allowance was debited once.",
   "code.OFFER_REJECTED": "Offer rejected. No allowance was used.",
   "code.GRANT_REVOKED": "Grant revoked. Its usage and history remain in the ledger; no allowance was refunded.",

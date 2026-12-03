@@ -361,7 +361,7 @@ describe("extra time and work allowances (G09, Q05)", () => {
       "Allowance review",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Save settings for new enrollments" }),
+      screen.getByRole("button", { name: "Save course settings" }),
     );
     await waitFor(() => expect(client.savePolicySettings).toHaveBeenCalled());
     const saved = vi.mocked(client.savePolicySettings!).mock.calls[0]![1];

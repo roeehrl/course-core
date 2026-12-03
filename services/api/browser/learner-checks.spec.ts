@@ -441,6 +441,13 @@ test("an exhausted checkpoint records the report and opens the course map withou
   await expect(notice).toContainText("Your report was saved");
   await expect(page.getByRole("button", { name: "Start the next check →" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Finish this lesson →" })).toBeDisabled();
+  const preview = page.locator("details").filter({ has: page.getByText("Read ahead · Maximum", { exact: true }) });
+  await preview.locator("summary").click();
+  await expect(preview.getByText("The maximum is no less than any other member.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Finish this lesson →" })).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath("read-ahead.png") });
+  await preview.getByRole("button", { name: "Back to checkpoint" }).click();
+  await expect(preview.locator("summary")).toBeFocused();
   const map = page.getByRole("button", { name: "View course lessons" });
   await map.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath("exhausted-checkpoint.png") });

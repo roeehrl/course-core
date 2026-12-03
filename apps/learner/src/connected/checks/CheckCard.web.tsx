@@ -20,6 +20,7 @@ import { highlightBlock } from "../ui/highlight";
 import { UnverifiedBadge, type UnverifiedContent } from "../unverified.web";
 import { CheckFeedback } from "./CheckFeedback.web";
 import { ExplanationPanel, SolutionViewed } from "./ExplanationPanel.web";
+import { ReadAhead } from "./ReadAhead.web";
 import { HelpRow } from "./HelpRow.web";
 import { HintArea, HintButton, NO_HINTS, hintLevels, type HintProgress } from "./HintLadder.web";
 import { ReplyNudge } from "./ReplyNudge.web";
@@ -535,6 +536,7 @@ export function CheckCard({
       ) : waitingForReading ? null : recovery?.required && !recovery.freshCheck ? (
         <>
           <QuestionsExhausted episodeId={episode.id} onReport={onQuestionsExhausted} />
+          {recovery.readAhead && <ReadAhead key={recovery.readAhead.episodeId} preview={recovery.readAhead} />}
           {onCourseMap && <Button label={t("lessonRecovery.courseMap")} onPress={onCourseMap} />}
         </>
       ) : (

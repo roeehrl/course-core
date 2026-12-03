@@ -273,6 +273,13 @@ function SettingsForm({
                     count: shown.assessment.maxGradedAttemptsPerCheck,
                   })}
               <small>{attempts(shown.assessment)}</small>
+              <small>
+                {t(
+                  shown.assessment.allowReadAheadOnExhaustion === false
+                    ? "assessmentPolicy.readAhead.off"
+                    : "assessmentPolicy.readAhead.on",
+                )}
+              </small>
             </dd>
           </div>
           <div>

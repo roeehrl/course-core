@@ -6,7 +6,7 @@ import { policyEpisodeId, type EnrollmentContext } from './repository.js';
 import { publicQuestion } from './learning.js';
 import { findAssessment } from './gates.js';
 import { gateLearningSnapshot } from './gate-decisions.js';
-import { loadPolicy } from './policy-adapter.js';
+import { coursePolicySettings, loadPolicy } from './policy-adapter.js';
 import { hiddenOptionalBlocks } from './personal-changes.js';
 import { readRelease } from './release-cache.js';
 import { adaptationSummary } from './adaptation-store.js';
@@ -101,12 +101,28 @@ export async function learnerSnapshot(client: PoolClient, context: EnrollmentCon
   const base = (await readRelease(client, context.enrollment.course_release_id, context.enrollment.workspace_id))!;
   const recoveryRegistry = await adaptationSummary(client, context.enrollment, base, context.release.server_bundle), unavailable = [...await exposedQuestionIds(client, context.enrollment.id), ...await defectiveQuestionIds(client, base.id)];
   const recovery = assessmentRecovery(context.release.server_bundle, base.digest, context.progress, context.evidence, unavailable, recoveryRegistry.approvedFamilies);
+  // Project only text already cleared for learner delivery. Read-ahead never changes gate state.
+  const exhausted = recovery.filter(row => !row.freshCheck && !inaccessibleEpisodeIds.includes(row.episodeId)
+    && !challenges.some(check => check.episode_id === row.episodeId && check.independent_eligible));
+  const previews = new Map<string, { episodeId: string; title: string; blocks: { id: string; markdown: string }[] }>();
+  if (exhausted.length && context.enrollment.status === 'active') {
+    const current = await coursePolicySettings(client, context.enrollment.workspace_id, course.id);
+    if (current.settings.assessment.allowReadAheadOnExhaustion) {
+      for (const row of exhausted) {
+        const index = all.findIndex(episode => episode.id === row.episodeId);
+        const next = index >= 0 ? all[index + 1] : undefined;
+        if (!next || inaccessibleEpisodeIds.includes(next.id)) continue;
+        const blocks = next.blocks.flatMap(block => block.type === 'text' ? [{ id: block.id, markdown: block.markdown }] : []);
+        if (blocks.length) previews.set(row.episodeId, { episodeId: next.id, title: next.title, blocks });
+      }
+    }
+  }
   // What the enrollment's study arm switches off, so the app does not offer it (null: no arm).
   const arm = await studyArmWithin(client, enrollmentId);
   const studyArm = arm ? { label: arm.label, behaviour: arm.behaviour, companion: armOffersRole(arm.behaviour, 'companion'), supervision: armOffersRole(arm.behaviour, 'supervisor'),
     // The participant agreed to usability timing (study.ts): the app records and sends it.
     measuresUsability: arm.usabilityMeasures } : null;
-  return { ...await enrollmentState(client, context), course, studyArm, recovery, recoveryRegistryRevision: recoveryRegistry.registryRevision, inaccessibleEpisodeIds, closureReport: policy.closure ?? null, closedRecordNotices: await closedRecordNotices(client, enrollmentId),
+  return { ...await enrollmentState(client, context), course, studyArm, recovery: recovery.map(row => ({ ...row, readAhead: previews.get(row.episodeId) ?? null })), recoveryRegistryRevision: recoveryRegistry.registryRevision, inaccessibleEpisodeIds, closureReport: policy.closure ?? null, closedRecordNotices: await closedRecordNotices(client, enrollmentId),
     // Staff moved this learner to the version they are on now (K13): the app says so for a while.
     courseVersionNotice: await courseVersionNotice(client, enrollmentId, context.enrollment.course_release_id),
     // A newer version they can move to by dropping their personal changes (they accept or decline).

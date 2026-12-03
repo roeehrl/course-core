@@ -10,8 +10,9 @@ import { gateItemIds } from './gates.js';
  * or a single assessment item where the episode has no gate. Practice, placement and spaced
  * review are never limited, a limit never removes evidence already recorded, and a staff grant
  * of another attempt is recorded on the learner's event log with its reason. Like the other
- * course policy settings, an enrollment keeps the values in force when it started. */
+ * course policy settings, attempt rules keep their enrollment-start values. Read-ahead uses the current course switch. */
 export const assessmentPolicySchema = z.strictObject({
+  allowReadAheadOnExhaustion: z.boolean().default(true),
   /** Graded (independent) attempts per check; null means no limit. */
   maxGradedAttemptsPerCheck: z.number().int().min(1).max(100).nullable(),
   /** Minutes to wait after a graded attempt that did not pass before the next one at that check. */
@@ -19,7 +20,7 @@ export const assessmentPolicySchema = z.strictObject({
 });
 export type AssessmentPolicy = z.infer<typeof assessmentPolicySchema>;
 /** Today's behaviour: unlimited graded attempts and no waiting. */
-export const DEFAULT_ASSESSMENT_POLICY: AssessmentPolicy = Object.freeze({ maxGradedAttemptsPerCheck: null, retryCooldownMinutes: 0 }) as AssessmentPolicy;
+export const DEFAULT_ASSESSMENT_POLICY: AssessmentPolicy = Object.freeze({ allowReadAheadOnExhaustion: true, maxGradedAttemptsPerCheck: null, retryCooldownMinutes: 0 }) as AssessmentPolicy;
 
 type Sql = Pick<PoolClient, 'query'>;
 export interface Check { checkId: string; title: string; itemIds: string[] }
@@ -45,7 +46,7 @@ export function courseChecks(course: CourseManifest): Check[] {
 
 /** The assessment policy in force when this enrollment started: the course setting saved last
  * before the start, else the default. Later changes apply to new enrollments only. */
-export async function enrollmentAssessmentPolicy(client: Sql, enrollment: { id: string; course_release_id: string; started_at: Date | string }): Promise<AssessmentPolicy> {
+export async function enrollmentAssessmentPolicy(client: Sql, enrollment: { id: string; course_release_id: string; started_at: Date | string }): Promise<Pick<AssessmentPolicy, 'maxGradedAttemptsPerCheck' | 'retryCooldownMinutes'>> {
   const row = (await client.query<{ settings: { assessment?: unknown } }>(
     `SELECT h.settings FROM policy_setting_revisions h
        JOIN admin_course_catalog c ON c.id=h.catalog_id
@@ -53,7 +54,8 @@ export async function enrollmentAssessmentPolicy(client: Sql, enrollment: { id: 
       WHERE r.id=$1 AND h.level='course' AND h.changed_at<=$2 ORDER BY h.revision DESC LIMIT 1`,
     [enrollment.course_release_id, new Date(enrollment.started_at).toISOString()])).rows[0];
   const parsed = assessmentPolicySchema.safeParse(row?.settings?.assessment);
-  return parsed.success ? parsed.data : { ...DEFAULT_ASSESSMENT_POLICY };
+  const { maxGradedAttemptsPerCheck, retryCooldownMinutes } = parsed.success ? parsed.data : DEFAULT_ASSESSMENT_POLICY;
+  return { maxGradedAttemptsPerCheck, retryCooldownMinutes };
 }
 
 export interface CheckAttempts {
@@ -69,7 +71,7 @@ export interface CheckAttempts {
 }
 
 /** Graded-attempt use at one check. Reads the database clock so every caller agrees on "now". */
-export async function checkAttempts(client: Sql, enrollmentId: string, check: Check, policy: AssessmentPolicy): Promise<CheckAttempts> {
+export async function checkAttempts(client: Sql, enrollmentId: string, check: Check, policy: Pick<AssessmentPolicy, 'maxGradedAttemptsPerCheck' | 'retryCooldownMinutes'>): Promise<CheckAttempts> {
   const row = (await client.query<{ used: number; granted: number; retry_at: Date | null }>(
     `SELECT (SELECT count(*)::int FROM attempts WHERE enrollment_id=$1 AND mode='independent' AND assessment_id=ANY($2::text[])) AS used,
             (SELECT coalesce(sum((payload->>'count')::int),0)::int FROM learning_events

@@ -38,5 +38,9 @@
   "card.fewer": "Show fewer",
   "card.shown": "Showing {shown} of {total}",
   "card.limit": "Limit",
-  "card.noLimit": "No limit"
+  "card.noLimit": "No limit",
+  "readAhead": "Allow reading ahead when a required checkpoint runs out of questions",
+  "readAhead.hint": "Applies immediately to current and future learners. They can preview later reading while checkpoint credit stays pending. All other access rules still apply.",
+  "readAhead.on": "Reading ahead after question exhaustion is enabled.",
+  "readAhead.off": "Reading ahead after question exhaustion is disabled."
 }

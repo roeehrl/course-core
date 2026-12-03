@@ -76,7 +76,7 @@ afterAll(async () => {
 describe("assessment policy: graded attempts per check (G02)", () => {
   it("keeps today's behaviour by default: unlimited graded attempts and no wait", async () => {
     const view = (await call(owner, "GET", `/api/admin/courses/${course}/policy-settings`)).json();
-    expect(view.settings.assessment).toEqual({ maxGradedAttemptsPerCheck: null, retryCooldownMinutes: 0 });
+    expect(view.settings.assessment).toEqual({ allowReadAheadOnExhaustion: true, maxGradedAttemptsPerCheck: null, retryCooldownMinutes: 0 });
     const l = await enroll();
     for (let i = 0; i < 4; i++) expect((await attempt(l, "five")).result.passed).toBe(false);
   });
@@ -165,6 +165,6 @@ describe("assessment policy: graded attempts per check (G02)", () => {
     }
     const preview = await call(owner, "POST", `/api/admin/courses/${course}/policy-settings/preview`,
       { settings: { ...current.settings, assessment: { maxGradedAttemptsPerCheck: 3, retryCooldownMinutes: 60 } } });
-    expect(preview.json().preview.settings.assessment).toEqual({ maxGradedAttemptsPerCheck: 3, retryCooldownMinutes: 60 });
+    expect(preview.json().preview.settings.assessment).toEqual({ allowReadAheadOnExhaustion: true, maxGradedAttemptsPerCheck: 3, retryCooldownMinutes: 60 });
   });
 });

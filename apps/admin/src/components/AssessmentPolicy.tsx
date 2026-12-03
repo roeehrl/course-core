@@ -97,6 +97,29 @@ export function AssessmentPolicyFields({
           />
         </Field>
       </div>
+      <label className="choice-row">
+        <input
+          type="checkbox"
+          aria-labelledby="settings-read-ahead-label"
+          aria-describedby="settings-read-ahead-hint"
+          checked={value.allowReadAheadOnExhaustion ?? true}
+          disabled={!canWrite}
+          onChange={(event) =>
+            onChange({
+              ...value,
+              allowReadAheadOnExhaustion: event.target.checked,
+            })
+          }
+        />
+        <span>
+          <strong id="settings-read-ahead-label">
+            {t("assessmentPolicy.readAhead")}
+          </strong>
+          <small id="settings-read-ahead-hint">
+            {t("assessmentPolicy.readAhead.hint")}
+          </small>
+        </span>
+      </label>
       <p id="assessment-policy-summary">{summary(value)}</p>
     </fieldset>
   );
