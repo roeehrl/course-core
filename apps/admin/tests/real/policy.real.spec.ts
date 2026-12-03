@@ -83,9 +83,7 @@ test("course policy settings are previewed for feasibility before saving, at eve
   await card
     .getByLabel("Reason for this change")
     .fill("Program review 2026-10");
-  await card
-    .getByRole("button", { name: "Save course settings" })
-    .click();
+  await card.getByRole("button", { name: "Save course settings" }).click();
   await expect(
     card.getByText(/Policy settings saved\. Reading ahead applies immediately/),
   ).toBeVisible();
@@ -426,9 +424,7 @@ test("a graded-attempt limit refuses the next check until an administrator allow
     })
     .click();
   await card.getByLabel("Reason for this change").fill("One graded attempt");
-  await card
-    .getByRole("button", { name: "Save course settings" })
-    .click();
+  await card.getByRole("button", { name: "Save course settings" }).click();
   await expect(card.getByText(/Policy settings saved\./)).toBeVisible();
   // A learner enrolled after the change gets one graded attempt at each check.
   const course = await (
