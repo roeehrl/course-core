@@ -657,6 +657,8 @@
   "advanced.serviceKeysTitle": "מפתחות לשירותים אחרים",
   "advanced.youtube": "מפתח לחיפוש ב-YouTube",
   "advanced.youtubeHint": "מאפשר לצוות לחפש ב-YouTube מקורות לקורס.",
+  "advanced.speech": "מפתח דיבור של Google Cloud",
+  "advanced.speechHint": "מאפשר לצוות ליצור הקלטות לשיעורים. המפתח נשאר בשרת.",
   "advanced.serviceSaved": "המפתח שמור",
   "advanced.serviceNotSaved": "לא הוגדר",
   "advanced.saveServiceKey": "שמירת המפתח",

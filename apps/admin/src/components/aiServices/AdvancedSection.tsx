@@ -83,6 +83,7 @@ export function AdvancedSection(props: Props) {
   const limits = limitsEdit.value;
   const limitsKey = JSON.stringify(initialLimits);
   const [youtube, setYoutube] = useState("");
+  const [speech, setSpeech] = useState("");
   const requirePricing = data.pricing?.requirePricing ?? true;
   const ruleEdit = useEditableSnapshot({ require: requirePricing, ack: false });
   const rule = ruleEdit.value;
@@ -90,6 +91,7 @@ export function AdvancedSection(props: Props) {
     (editing && json !== pretty) ||
     JSON.stringify(limits) !== limitsKey ||
     !!youtube ||
+    !!speech ||
     rule.require !== requirePricing;
   useEffect(() => onDirty(dirty), [dirty, onDirty]);
   useEffect(() => () => onDirty(false), [onDirty]);
@@ -214,17 +216,18 @@ export function AdvancedSection(props: Props) {
       t("aiServices.advanced.jsonSaved"),
     );
   }
-  async function serviceKey(value: string | null) {
+  async function serviceKey(id: "youtube" | "speech", value: string | null) {
     setBusy(true);
-    note("youtube", undefined);
+    note(id, undefined);
     try {
-      await port.setServiceKey(workspaceId, "youtube", {
+      await port.setServiceKey(workspaceId, id, {
         expectedRevision: data.connections.revision,
         idempotencyKey: newKey(),
         key: value,
       });
-      setYoutube("");
-      note("youtube", {
+      if (id === "youtube") setYoutube("");
+      else setSpeech("");
+      note(id, {
         tone: "ok",
         text: value
           ? t("aiServices.advanced.serviceKeyStored")
@@ -232,7 +235,7 @@ export function AdvancedSection(props: Props) {
       });
       await reload();
     } catch (error) {
-      note("youtube", { tone: "error", text: errorText(text, error) });
+      note(id, { tone: "error", text: errorText(text, error) });
     } finally {
       setBusy(false);
     }
@@ -261,6 +264,9 @@ export function AdvancedSection(props: Props) {
     const value = notes[key];
     return value ? <Message tone={value.tone}>{value.text}</Message> : null;
   };
+  const speechConfigured = data.connections.serviceKeys.find(
+    (k) => k.id === "speech",
+  )?.configured;
   const youtubeConfigured = data.connections.serviceKeys.find(
     (k) => k.id === "youtube",
   )?.configured;
@@ -475,7 +481,7 @@ export function AdvancedSection(props: Props) {
             className="button secondary"
             disabled={busy || !youtube.trim()}
             aria-describedby={`${base}-youtube-state`}
-            onClick={() => void serviceKey(youtube.trim())}
+            onClick={() => void serviceKey("youtube", youtube.trim())}
           >
             {t("aiServices.advanced.saveServiceKey")}
           </button>
@@ -486,7 +492,49 @@ export function AdvancedSection(props: Props) {
               type="button"
               className="button quiet danger"
               disabled={busy}
-              onClick={() => void serviceKey(null)}
+              onClick={() => void serviceKey("youtube", null)}
+            >
+              {t("aiServices.advanced.removeServiceKey")}
+            </button>
+          </div>
+        )}
+        <Field
+          id={`${base}-speech`}
+          label={t("aiServices.advanced.speech")}
+          hint={`${t("aiServices.advanced.speechHint")} ${speechConfigured ? t("aiServices.advanced.serviceSaved") : t("aiServices.advanced.serviceNotSaved")}.`}
+        >
+          <input
+            id={`${base}-speech`}
+            type="password"
+            dir="ltr"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={8192}
+            value={speech}
+            disabled={busy}
+            onChange={(event) => setSpeech(event.target.value)}
+            {...described(`${base}-speech`, true, undefined)}
+          />
+        </Field>
+        {show("speech")}
+        <SaveBar id={`${base}-speech-state`} changed={!!speech.trim()}>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={busy || !speech.trim()}
+            aria-describedby={`${base}-speech-state`}
+            onClick={() => void serviceKey("speech", speech.trim())}
+          >
+            {t("aiServices.advanced.saveServiceKey")}
+          </button>
+        </SaveBar>
+        {speechConfigured && (
+          <div className="ai-actions">
+            <button
+              type="button"
+              className="button quiet danger"
+              disabled={busy}
+              onClick={() => void serviceKey("speech", null)}
             >
               {t("aiServices.advanced.removeServiceKey")}
             </button>

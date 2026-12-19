@@ -1,0 +1,12 @@
+{
+  "player": "האזנה לחלק הזה",
+  "listen": "האזנה",
+  "loading": "בודקים אם יש הקלטה…",
+  "unavailable": "האזנה: ההקלטה אינה זמינה",
+  "play": "השמעה",
+  "pause": "השהיה",
+  "stop": "עצירת ההאזנה",
+  "speed": "מהירות",
+  "speedValue": "{speed}×",
+  "time": "{current} מתוך {duration}"
+}

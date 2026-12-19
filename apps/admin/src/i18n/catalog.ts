@@ -55,6 +55,7 @@ import en_learnerView from "./messages/en/learnerView.json";
 import en_learnerViewCard from "./messages/en/learnerViewCard.json";
 import en_learnerViewScreen from "./messages/en/learnerViewScreen.json";
 import en_ledgerActionDialog from "./messages/en/ledgerActionDialog.json";
+import en_lessonSpeechCard from "./messages/en/lessonSpeechCard.json";
 import en_localeProvider from "./messages/en/localeProvider.json";
 import en_localeSwitcher from "./messages/en/localeSwitcher.json";
 import en_main from "./messages/en/main.json";
@@ -167,6 +168,7 @@ import he_learnerView from "./messages/he/learnerView.json";
 import he_learnerViewCard from "./messages/he/learnerViewCard.json";
 import he_learnerViewScreen from "./messages/he/learnerViewScreen.json";
 import he_ledgerActionDialog from "./messages/he/ledgerActionDialog.json";
+import he_lessonSpeechCard from "./messages/he/lessonSpeechCard.json";
 import he_localeProvider from "./messages/he/localeProvider.json";
 import he_localeSwitcher from "./messages/he/localeSwitcher.json";
 import he_main from "./messages/he/main.json";
@@ -281,6 +283,7 @@ export const en = {
   learnerViewCard: en_learnerViewCard,
   learnerViewScreen: en_learnerViewScreen,
   ledgerActionDialog: en_ledgerActionDialog,
+  lessonSpeechCard: en_lessonSpeechCard,
   localeProvider: en_localeProvider,
   localeSwitcher: en_localeSwitcher,
   main: en_main,
@@ -395,6 +398,7 @@ export const he: PartialCatalog<typeof en> = {
   learnerViewCard: he_learnerViewCard,
   learnerViewScreen: he_learnerViewScreen,
   ledgerActionDialog: he_ledgerActionDialog,
+  lessonSpeechCard: he_lessonSpeechCard,
   localeProvider: he_localeProvider,
   localeSwitcher: he_localeSwitcher,
   main: he_main,

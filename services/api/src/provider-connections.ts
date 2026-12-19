@@ -27,6 +27,7 @@ import {
   type SuggestionRole,
 } from "./provider-suggestions.js";
 import { YOUTUBE_SEARCH_CREDENTIAL } from "./research-media.js";
+import { SPEECH_CREDENTIAL } from "./google-speech.js";
 
 /**
  * Connections for the admin "AI services" page: one provider kind with its own key slot. The
@@ -66,7 +67,7 @@ const removeSchema = z.strictObject({
   idempotencyKey,
 });
 /** Keys for services that are not model providers, by public id. */
-export const SERVICE_KEYS = { youtube: YOUTUBE_SEARCH_CREDENTIAL } as const;
+export const SERVICE_KEYS = { youtube: YOUTUBE_SEARCH_CREDENTIAL, speech: SPEECH_CREDENTIAL } as const;
 type ServiceKeyId = keyof typeof SERVICE_KEYS;
 /** Failure codes that mean the stored key itself is wrong or not allowed. */
 const KEY_PROBLEMS = new Set([

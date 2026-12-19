@@ -1140,7 +1140,7 @@ describe("AI services forms while the page reloads", () => {
       target: { value: "synthetic-youtube-key" },
     });
     fireEvent.click(
-      screen.getByRole("button", { name: t("advanced.saveServiceKey") }),
+      screen.getAllByRole("button", { name: t("advanced.saveServiceKey") })[0]!,
     );
     await waitFor(() => expect(port.setServiceKey).toHaveBeenCalledTimes(1));
     await screen.findByText(t("advanced.serviceKeyStored"));

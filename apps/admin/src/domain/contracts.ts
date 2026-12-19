@@ -449,6 +449,8 @@ export interface AdminClient {
   research?: ResearchAdminPort;
   /** Generated media jobs: cost, provider operation, review and optional delivery. */
   media?: MediaAdminPort;
+  /** Staff generation and review of lesson reading-part recordings. */
+  speech?: import("./speech").SpeechAdminPort;
   /** Workspace membership administration. Server authorization governs every change. */
   people?: PeopleAdminPort;
   /** Owner/admin export and irreversible erasure of one enrollment's personal data. */

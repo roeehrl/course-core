@@ -54,6 +54,12 @@ import {
 import { checkResultSchema, updatesViewSchema } from "../domain/courseUpdates";
 import { assessmentAttemptsSchema } from "../domain/assessmentAttempts";
 import {
+  speechGenerateSchema,
+  speechLibrarySchema,
+  speechPriceSchema,
+  speechReviewSchema,
+} from "../domain/speech";
+import {
   moveCancelResultSchema,
   moveDetailSchema,
   movePreviewSchema,
@@ -1622,6 +1628,37 @@ export function createFetchAdminClient(
           mediaCheckSchema,
           "POST",
           { ...input, idempotencyKey },
+        ),
+    },
+    speech: {
+      library: (releaseId, signal) =>
+        media(
+          `/releases/${encodeURIComponent(releaseId)}/speech`,
+          speechLibrarySchema,
+          "GET",
+          undefined,
+          signal,
+        ),
+      generate: (releaseId, input) =>
+        media(
+          `/releases/${encodeURIComponent(releaseId)}/speech/generate`,
+          speechGenerateSchema,
+          "POST",
+          input,
+        ),
+      review: (recordingId, input) =>
+        media(
+          `/speech/${encodeURIComponent(recordingId)}/review`,
+          speechReviewSchema,
+          "POST",
+          input,
+        ),
+      setPrice: (workspaceId, input) =>
+        media(
+          `/workspaces/${encodeURIComponent(workspaceId)}/speech-price`,
+          speechPriceSchema,
+          "PUT",
+          input,
         ),
     },
     reviews: {

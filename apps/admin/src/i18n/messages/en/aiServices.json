@@ -657,6 +657,8 @@
   "advanced.serviceKeysTitle": "Other service keys",
   "advanced.youtube": "YouTube search key",
   "advanced.youtubeHint": "Lets staff search YouTube for course sources.",
+  "advanced.speech": "Google Cloud speech key",
+  "advanced.speechHint": "Lets staff generate lesson recordings. The key stays on the server.",
   "advanced.serviceSaved": "Key saved",
   "advanced.serviceNotSaved": "Not set",
   "advanced.saveServiceKey": "Save key",

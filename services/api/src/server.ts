@@ -14,6 +14,7 @@ import {registerResearchReviewRoutes,productionResearchInspector,type ResearchIn
 import {verifyResearchCollection} from './research-verifier.js';
 import {createMediaJobService,registerMediaJobRoutes,workspaceMediaResolver,type MediaJobOptions,type MediaRuntimeResolver} from './media-jobs.js';
 import {createMediaPipeline,registerMediaPipelineRoutes} from './media-pipeline.js';
+import {createLessonSpeech,registerLessonSpeechRoutes,type LessonSpeechOptions} from './lesson-speech.js';
 import {activateResearchWithin} from './research-store.js';
 import {applyResourceChoicesWithin,registerResearchMediaRoutes,workspaceYouTubeSearch,type YouTubeSearchPort} from './research-media.js';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -134,6 +135,8 @@ const ADMIN_WORKSPACE_PAGES = ['courses', 'people', 'ai-services', 'ai-supervisi
 export async function createServer(db: Database, options: AuthOptions & { instanceId?: string; deployment?: Deployment; researchInspector?: ResearchInspectorPort; youtubeSearch?: YouTubeSearchPort; learnerDirectory?: string; adminDirectory?: string; installedExtensions?: RuntimeExtension[]; supervisor?: SupervisorBridgeOptions; providers?: ProviderRuntime; workspaceProviders?:WorkspaceProviders;
   /** The host provider file's configuration (PROVIDER_CONFIG_FILE) that `providers` was composed from: its roles are reported by the eval gate. */
   providerConfiguration?: unknown; qualityChecks?: Partial<QualityCheckOptions>; adaptation?: AdaptationRuntime; media?: { resolver?: MediaRuntimeResolver; options?: MediaJobOptions };
+  /** Lesson speech generation. Tests inject a synthesizer that never contacts a speech service. */
+  speech?: LessonSpeechOptions;
   /** Bounds of the resumable event stream (event-stream.ts); tests shorten them. */
   eventStream?: EventStreamOptions;
   /** Test-only time source for retention due-ness; refused unless NODE_ENV=test (see clock.ts). */
@@ -449,6 +452,12 @@ export async function createServer(db: Database, options: AuthOptions & { instan
   registerMediaJobRoutes(app,db,auth,createMediaJobService(db,mediaResolver,options.media?.options));
   // Storyboards staff review before generation, and automated checks of generated media (media-pipeline.ts).
   registerMediaPipelineRoutes(app,auth,createMediaPipeline(db,mediaResolver,{inspection:options.media?.options?.mediaInspection??null}));
+  // Lesson narration: staff generate and review; learners hear only an approved recording.
+  const speechCredential = options.speech?.credential ?? (options.workspaceProviders ? (workspaceId: string) => options.workspaceProviders!.credential(workspaceId, "COURSE_PROVIDER_GOOGLE_CLOUD_SPEECH_API_KEY") : undefined);
+  registerLessonSpeechRoutes(app,db,auth,createLessonSpeech(db,{
+    ...(speechCredential ? { credential: speechCredential } : {}),
+    ...(options.speech?.synthesizer ? { synthesizer: options.speech.synthesizer } : {}),
+  }));
   registerPolicyAdminRoutes(app, db, auth);
   registerAssessmentPolicyRoutes(app, db, auth);
   registerPolicyScopeRoutes(app, db, auth);
