@@ -40,6 +40,12 @@ const RULES: Record<string, Partial<Record<SuggestionRole, Rule>>> = {
     research: { include: /haiku/ },
     reviewer: { include: /sonnet/ },
   },
+  grok: {
+    companion: { include: /^grok-/, exclude: /imagine|image|video|voice/ },
+    supervisor: { include: /^grok-/, exclude: /imagine|image|video|voice/ },
+    research: { include: /^grok-/, exclude: /imagine|image|video|voice/ },
+    reviewer: { include: /^grok-/, exclude: /imagine|image|video|voice/ },
+  },
 };
 /** Previews, experiments and dated snapshots of a preview are never suggested. */
 const UNSTABLE = /preview|experimental|(^|[-.])exp([-.]|$)|latest|tts|audio|image|embedding|live|thinking/;

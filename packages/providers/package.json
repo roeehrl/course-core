@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Server-side provider-neutral generation contracts with Google and Anthropic REST adapters",
+  "description": "Server-side provider-neutral generation contracts with Google, Anthropic and Grok REST adapters",
   "engines": {
     "node": ">=24"
   },
@@ -22,6 +22,11 @@
       "types": "./dist/anthropic-index.d.ts",
       "browser": "./dist/browser.js",
       "import": "./dist/anthropic-index.js"
+    },
+    "./grok": {
+      "types": "./dist/grok-index.d.ts",
+      "browser": "./dist/browser.js",
+      "import": "./dist/grok-index.js"
     }
   },
   "files": [

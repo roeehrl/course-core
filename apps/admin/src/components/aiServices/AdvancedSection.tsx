@@ -11,6 +11,7 @@ import {
   jobName,
   newKey,
   sectionAnchor,
+  isBuiltInKind,
   useAiText,
 } from "./shared";
 import { ChangedElsewhere } from "../ChangedElsewhere";
@@ -678,7 +679,7 @@ function Fallback({
           <option value="">{t("aiServices.advanced.fallbackChoose")}</option>
           {keyed.map(({ c, slot: value }) => (
             <option key={value} value={value}>
-              {(c.kind === "google" || c.kind === "anthropic"
+              {(isBuiltInKind(c.kind)
                 ? t(`aiServices.kind.${c.kind}`)
                 : c.label) + (c.name ? ` · ${c.name}` : "")}
             </option>

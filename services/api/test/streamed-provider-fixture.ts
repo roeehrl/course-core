@@ -36,12 +36,29 @@ export function anthropicStream(message: { content: { type: string; text?: strin
   frames.push(frame({ type: 'message_stop' }, 'message_stop'));
   return sse(frames);
 }
+/** A Grok ModelResponse as its Responses API event stream. */
+export function grokStream(response: { output: unknown; status?: string; usage?: unknown; incomplete_details?: unknown }) {
+  const frames = [frame({ type: 'response.created', response: { id: 'resp_stream', object: 'response', status: 'in_progress', output: [], usage: null } }, 'response.created')];
+  const output = Array.isArray(response.output) ? response.output as { type?: string; content?: { type?: string; text?: string }[] }[] : [];
+  for (const item of output) {
+    if (item.type !== 'message') continue;
+    for (const part of item.content ?? []) {
+      if (part.type === 'output_text' && part.text)
+        frames.push(frame({ type: 'response.output_text.delta', delta: part.text }, 'response.output_text.delta'));
+    }
+  }
+  const done = response.status === 'incomplete' ? 'response.incomplete' : 'response.completed';
+  frames.push(frame({ type: done, response }, done));
+  return sse(frames);
+}
 /** Re-encodes a scripted success for a streaming request; anything else is returned unchanged. */
 export async function streamedIfAsked(url: string, init: RequestInit | undefined, response: Response): Promise<Response> {
   if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'application/json') return response;
   const google = url.includes(':streamGenerateContent');
-  const anthropic = !google && url.endsWith('/v1/messages') && typeof init?.body === 'string' && (JSON.parse(init.body) as { stream?: unknown }).stream === true;
-  if (!google && !anthropic) return response;
+  const streamed = typeof init?.body === 'string' && (JSON.parse(init.body) as { stream?: unknown }).stream === true;
+  const anthropic = !google && url.endsWith('/v1/messages') && streamed;
+  const grok = !google && !anthropic && url.endsWith('/v1/responses') && streamed;
+  if (!google && !anthropic && !grok) return response;
   const body = await response.json();
-  return new Response(google ? googleStream(body) : anthropicStream(body), { status: response.status, headers: { 'content-type': 'text/event-stream' } });
+  return new Response(google ? googleStream(body) : grok ? grokStream(body) : anthropicStream(body), { status: response.status, headers: { 'content-type': 'text/event-stream' } });
 }

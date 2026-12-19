@@ -1,9 +1,9 @@
-# Provider interfaces, Google and Anthropic adapters
+# Provider interfaces, Google, Anthropic and Grok adapters
 
 Standalone server-side TypeScript ESM package for Node 24+. It defines provider-neutral
 tutoring, structured assessment, research, image and video interfaces, an admin-configured
-model registry, a Google Gemini REST implementation and an Anthropic Messages API
-implementation for text roles. Zod is the only runtime
+model registry, a Google Gemini REST implementation, an Anthropic Messages API
+implementation for text roles, and a Grok Responses API implementation for text roles. Zod is the only runtime
 dependency; HTTP, abort signals and streams use Node's native APIs.
 
 **Acceptance status: mocked HTTP contract tests only.** No configured credentials or
@@ -141,10 +141,11 @@ const result = await provider.tutor(request, { signal: abortController.signal })
 ```
 
 `tutorStream(request, options, onText)` is the same call with the answer streamed: Google
-`streamGenerateContent?alt=sse` and Anthropic Messages with `stream: true`. Each visible text
-piece goes to `onText` as it arrives; thinking is never passed on. The result, its receipt and
-its errors are those of `tutor`: the answer counts only when the stream finished normally (Google
-`STOP`, Anthropic `end_turn` then `message_stop`); a block in any chunk or a `refusal` stop is
+`streamGenerateContent?alt=sse`, Anthropic Messages with `stream: true`, and Grok Responses with
+`stream: true`. Each visible text piece goes to `onText` as it arrives; thinking is never passed
+on. The result, its receipt and its errors are those of `tutor`: the answer counts only when the
+stream finished normally (Google `STOP`, Anthropic `end_turn` then `message_stop`, Grok
+`response.completed` with status `completed`); a block in any chunk or a `refusal` stop is
 `BLOCKED`; an `error` event or a broken stream after it began is a failure with an unknown
 outcome and is never replayed. An explicit throttle before any event is retried like `tutor`.
 The whole stream is bounded by `maxResponseBytes` and the total timeout. Two shorter bounds
@@ -154,7 +155,8 @@ reply began (`STREAM_STALLED`). The caller's signal ends it as `CANCELLED`, and 
 provider connection. An attempt that stopped part way after the provider reported its cumulative
 usage (Google sends `usageMetadata` with each chunk) is recorded with outcome `partial` and that
 usage, which `priceUsage` prices; Anthropic reports the output count only in `message_delta` at
-the end, so a stream stopped before it keeps an unknown output count and outcome `unknown`.
+the end, and Grok reports usage on `response.completed`, so a stream stopped before that keeps
+an unknown output count and outcome `unknown`.
 `ProviderRouter.tutorStream` falls back to `tutor` for an adapter without streaming. Streamed text
 is unverified model output: hosts check it before showing it.
 
@@ -468,6 +470,54 @@ Protocol references: the Messages API reference
 (<https://platform.claude.com/docs/en/api/messages>), errors
 (<https://platform.claude.com/docs/en/api/errors>), structured outputs, web search tool
 and the Models API (`GET /v1/models`, used only by the API host's metadata inspection).
+
+# Grok Responses API adapter
+
+`@course-core/providers/grok` exports `GrokProvider`, a server-only adapter for the
+tutoring, structured assessment and research capabilities. Image and video generation
+are not offered, so a model declaring `image` or `video` is refused at registration.
+**Acceptance status: scripted HTTP contract tests only. No live Grok call has been made
+or verified.**
+
+**Protocol.** One `POST https://api.grok.com/v1/responses` per call, with the key as
+`Authorization: Bearer`. Origin, path and headers are code, never configuration;
+redirects are refused. Every request sends `store: false` so learner messages are not
+kept on the provider for later retrieval (the API default is to store them for 30 days).
+Requests carry `model`, `max_output_tokens`, `input` (optional system message plus
+alternating `user`/`assistant` text) and optional `reasoning.effort`. Chat Completions
+is not used. Research sends `tools: [{ type: "web_search" }]` and `max_tool_calls`.
+
+**Model configuration** (`providerConfig`, strict): `transport: "responses"`,
+`maxResponseBytes` (at most 32 MiB), optional `effort` (`low` to `xhigh`, sent as
+`reasoning.effort`), and for research `webSearch: { maxUses }`. `remoteModel` is a bare
+id such as `grok-4.7`; it cannot be a path or URL. `limits.maxOutputTokens` is required.
+The documented `max_output_tokens` bound applies to visible tokens only, not reasoning.
+
+**Responses.** Only `status: "completed"` is a usable answer. A `refusal` content part
+or `incomplete_details.reason: "content_filter"` is `BLOCKED`; any other incomplete
+status is `INCOMPLETE_OUTPUT`. Answer text is concatenated `output_text` parts;
+`reasoning` items are never returned. Structured assessment sends
+`text.format: { type: "json_schema", schema }` and then validates the full local
+contract. Research maps `url_citation` annotations (character offsets) to UTF-8 byte
+ranges; uncited text is never marked grounded. HTTPS citation URLs only.
+
+**Usage.** `input` is `input_tokens` (cached tokens included), `cachedInput` is
+`input_tokens_details.cached_tokens`, `thoughts` is `output_tokens_details.reasoning_tokens`
+when reported (split out of `output`), `total` is input plus all output, and
+`serverToolRequests` is reported web-search (or server-side tool) calls.
+
+**Errors.** Status classification is shared: 401 `AUTHENTICATION`, 403
+`PERMISSION_DENIED`, 404 `NOT_FOUND`, 429 `THROTTLED`, other 4xx including 400, 415
+and 422 `UPSTREAM_REJECTED`, and 5xx `UPSTREAM_UNAVAILABLE` with an uncertain outcome,
+never replayed. At most 16 KiB of an error body is read; nothing from it is kept,
+logged or returned.
+
+Protocol references: the Responses API
+(<https://docs.grok.com/developers/rest-api-reference/inference/responses>), streaming
+(<https://docs.grok.com/developers/model-capabilities/text/streaming>), language-model
+listing (`GET /v1/language-models`, used only by the API host's metadata inspection)
+and debugging status codes (<https://docs.grok.com/developers/debugging>).
+
 # Subscription access
 
 See [subscription adapter contracts and opt-in fallback](./SUBSCRIPTIONS.md) for

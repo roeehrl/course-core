@@ -5,7 +5,7 @@ import type {
   KeyCharAnalysis,
   KeyCharProblem,
 } from "../../domain/keyCharacters";
-import { Ltr, useAiText } from "./shared";
+import { isBuiltInKind, Ltr, useAiText } from "./shared";
 
 /** How many offending characters are named one by one; the rest are counted. */
 export const KEY_CHARS_SHOWN = 3;
@@ -85,11 +85,9 @@ export function KeyCharacters({
       )}
       <p>
         {t(
-          kind === "google"
-            ? "aiServices.keyChars.recopy.google"
-            : kind === "anthropic"
-              ? "aiServices.keyChars.recopy.anthropic"
-              : "aiServices.keyChars.recopy.other",
+          kind && isBuiltInKind(kind)
+            ? (`aiServices.keyChars.recopy.${kind}` as const)
+            : "aiServices.keyChars.recopy.other",
         )}
       </p>
     </div>

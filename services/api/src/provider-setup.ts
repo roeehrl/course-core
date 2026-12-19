@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import {
   googleMetadataAdapter,
   anthropicMetadataAdapter,
+  grokMetadataAdapter,
   boundedMetadataInspection,
   metadataFailureCode,
   type MetadataAdapter,
@@ -159,6 +160,7 @@ export class WorkspaceProviders {
     readonly metadataAdapters: Record<string, MetadataAdapter> = {
       google: googleMetadataAdapter(),
       anthropic: anthropicMetadataAdapter(),
+      grok: grokMetadataAdapter(),
     },
     /** The eval suite a changed role revision must pass before it activates (agent-evals/gate.ts). */
     readonly evalSuite: EvalSuite = publicSuite(),

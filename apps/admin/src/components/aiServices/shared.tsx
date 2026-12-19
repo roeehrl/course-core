@@ -339,8 +339,13 @@ export function jobName(t: AiText["t"], job: Job | string) {
     ? t(`aiServices.role.${job}.name` as AiKey)
     : job;
 }
+export function isBuiltInKind(
+  kind: string,
+): kind is "google" | "anthropic" | "grok" {
+  return kind === "google" || kind === "anthropic" || kind === "grok";
+}
 export function serviceName(t: AiText["t"], kind: string, fallback?: string) {
-  return kind === "google" || kind === "anthropic"
+  return isBuiltInKind(kind)
     ? t(`aiServices.service.${kind}` as AiKey)
     : (fallback ?? kind);
 }

@@ -15,6 +15,7 @@ export const PRICE_TABLE_CHECKED = "2026-10-21";
 export const PRICE_SOURCES = {
   google: "https://ai.google.dev/gemini-api/docs/pricing",
   anthropic: "https://platform.claude.com/docs/en/about-claude/pricing",
+  grok: "https://docs.grok.com/developers/pricing",
 } as const;
 export type PriceService = keyof typeof PRICE_SOURCES;
 export interface TableRates {
@@ -38,6 +39,7 @@ const usd = (input: number, output: number, cached: number | null): TableRates =
 });
 const google = (model: string, rates: TableRates, extra: Partial<TableEntry> = {}): TableEntry => ({ service: "google", model, rates, ...extra });
 const anthropic = (model: string, rates: TableRates, extra: Partial<TableEntry> = {}): TableEntry => ({ service: "anthropic", model, rates, ...extra });
+const grok = (model: string, rates: TableRates, extra: Partial<TableEntry> = {}): TableEntry => ({ service: "grok", model, rates, ...extra });
 
 export const PRICE_TABLE: readonly TableEntry[] = Object.freeze([
   // Google Gemini API, "Last updated 2026-10-19 UTC" on the page.
@@ -63,6 +65,12 @@ export const PRICE_TABLE: readonly TableEntry[] = Object.freeze([
   anthropic("claude-opus-4-6", usd(5, 25, 0.5)),
   anthropic("claude-sonnet-4-6", usd(3, 15, 0.3)),
   anthropic("claude-haiku-4-5", usd(1, 5, 0.1)),
+  // Grok API, "Last updated December 17, 2026" on the page. Short-context rates; longer
+  // prompts bill the long-context tier named on each row.
+  grok("grok-4.7", usd(2, 6, 0.5), { tier: { promptTokensUpTo: 200_000 } }),
+  grok("grok-4.6", usd(2, 6, 0.5), { tier: { promptTokensUpTo: 200_000 } }),
+  grok("grok-4.5", usd(2, 6, 0.3), { tier: { promptTokensUpTo: 200_000 } }),
+  grok("grok-4.3", usd(1.25, 2.5, 0.2), { tier: { promptTokensUpTo: 200_000 } }),
 ]);
 
 /** The table entry for a provider kind and model name as the provider lists it, if any. */

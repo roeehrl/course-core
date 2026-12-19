@@ -20,6 +20,7 @@ import {
   errorText,
   jobName,
   keyProblemText,
+  isBuiltInKind,
   serviceName,
   useAiText,
   type FieldError,
@@ -221,7 +222,7 @@ export function ModelsSection(props: Props) {
     const c = data.connections.connections.find((x) => x.id === connectionId);
     if (!c) return connectionId;
     const kind =
-      c.kind === "google" || c.kind === "anthropic"
+      isBuiltInKind(c.kind)
         ? t(`aiServices.kind.${c.kind}`)
         : c.label;
     return c.name ? `${kind} · ${c.name}` : kind;

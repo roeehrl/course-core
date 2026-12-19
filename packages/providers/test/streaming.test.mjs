@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ModelRegistry, ProviderRouter, ProviderError } from '../dist/index.js';
 import { AnthropicProvider } from '../dist/anthropic-index.js';
+import { GrokProvider } from '../dist/grok-index.js';
 import { harness, request, json, code, body, KEY, PROMPT } from './helpers.mjs';
 
 function anthropicConfig() {
@@ -147,6 +148,74 @@ test('Anthropic stream: a 529 before the stream is unknown and not retried; a sp
   const capped = anthropic([json({ type: 'error', error: { type: 'rate_limit_error', details: { error_code: 'enforced_spend_limit_reached' } } }, 429)]);
   await assert.rejects(capped.client.tutorStream(areq(), {}, () => {}), error => code('UPSTREAM_REJECTED')(error) && error.submission === 'rejected');
   assert.equal(capped.calls.length, 1);
+});
+
+function grokConfig() {
+  const providerConfig = { transport: 'responses', maxResponseBytes: 1_000_000, effort: 'low' };
+  return { revision: 'grok-v1', models: [{ id: 'grok-text', providerId: 'grok-account', remoteModel: 'grok-4.7', providerConfig,
+    enabled: true, capabilities: ['tutoring', 'structured_assessment'], tools: [], limits: { maxInputCharacters: 20_000, maxOutputTokens: 1024 } }] };
+}
+function grok(steps) {
+  const calls = []; let position = 0;
+  const fetch = async (url, init) => { calls.push({ url, init }); const step = steps[position++]; if (!step) throw new Error('Unexpected mock request'); return step; };
+  const registry = new ModelRegistry(grokConfig());
+  const client = new GrokProvider({ providerId: 'grok-account', registry, getApiKey: () => KEY, fetch,
+    settings: { attemptTimeoutMs: 200, totalTimeoutMs: 1000, maxAttempts: 3, baseDelayMs: 1, maxDelayMs: 50 } });
+  registry.registerAdapter(client);
+  return { client, calls, registry };
+}
+const greq = (extra = {}) => ({ modelId: 'grok-text', accounting: { accountingKey: 'accounting-1' }, messages: [{ role: 'user', text: PROMPT }], maxOutputTokens: 128, ...extra });
+const grokUsage = { input_tokens: 17, output_tokens: 15, total_tokens: 32, input_tokens_details: { cached_tokens: 4 },
+  output_tokens_details: { reasoning_tokens: 5 }, num_sources_used: 0, num_server_side_tools_used: 0 };
+const grokCompleted = (text, extra = {}) => ({ event: 'response.completed', data: { type: 'response.completed', response: {
+  id: 'resp_1', object: 'response', model: 'grok-4.7', status: 'completed',
+  output: [{ type: 'reasoning', summary: [{ type: 'summary_text', text: 'private reasoning' }] },
+    { type: 'message', role: 'assistant', content: [{ type: 'output_text', text, annotations: [] }] }],
+  usage: grokUsage, ...extra } } });
+
+test('Grok stream: stream:true on the Responses body, text deltas only, completed usage and store false', async () => {
+  const h = grok([sse([
+    { event: 'response.created', data: { type: 'response.created', response: { id: 'resp_1', object: 'response', status: 'in_progress', output: [], usage: null } } },
+    { event: 'response.reasoning_summary_text.delta', data: { type: 'response.reasoning_summary_text.delta', delta: 'private reasoning' } },
+    { event: 'response.output_text.delta', data: { type: 'response.output_text.delta', delta: 'Hello' } },
+    { event: 'response.output_text.delta', data: { type: 'response.output_text.delta', delta: ' שלום' } },
+    grokCompleted('Hello שלום'),
+    'data: [DONE]\n\n',
+  ], { split: true })]);
+  const deltas = [];
+  const result = await h.client.tutorStream(greq({ systemInstruction: 'Guide.' }), {}, text => deltas.push(text));
+  assert.equal(h.calls[0].url, 'https://api.grok.com/v1/responses');
+  assert.equal(h.calls[0].init.headers.Authorization, `Bearer ${KEY}`);
+  assert.deepEqual(body(h.calls[0]), { model: 'grok-4.7', max_output_tokens: 128, store: false, stream: true,
+    input: [{ role: 'system', content: 'Guide.' }, { role: 'user', content: PROMPT }], reasoning: { effort: 'low' } });
+  assert.deepEqual(deltas, ['Hello', ' שלום']);
+  assert.equal(result.output.text, 'Hello שלום');
+  assert.equal(JSON.stringify(result).includes('private reasoning'), false);
+  const tokens = result.usage.attempts[0].tokens;
+  assert.deepEqual([tokens.input, tokens.output, tokens.total, tokens.cachedInput, tokens.thoughts], [17, 10, 32, 4, 5]);
+});
+
+test('Grok stream: refusal is BLOCKED, incomplete is incomplete, a failed event is unknown, a missing completed event is incomplete', async () => {
+  const refused = grok([sse([
+    { event: 'response.output_text.delta', data: { type: 'response.output_text.delta', delta: 'I will' } },
+    { event: 'response.completed', data: { type: 'response.completed', response: { id: 'resp_1', object: 'response', status: 'completed',
+      output: [{ type: 'message', role: 'assistant', content: [{ type: 'refusal', refusal: 'no' }] }], usage: grokUsage } } },
+  ])]);
+  await assert.rejects(refused.client.tutorStream(greq(), {}, () => {}), error => code('BLOCKED')(error) && error.submission === 'unknown');
+  const capped = grok([sse([
+    { event: 'response.incomplete', data: { type: 'response.incomplete', response: { id: 'resp_1', object: 'response', status: 'incomplete',
+      incomplete_details: { reason: 'max_output_tokens' },
+      output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Half', annotations: [] }] }], usage: grokUsage } } },
+  ])]);
+  await assert.rejects(capped.client.tutorStream(greq(), {}, () => {}), code('INCOMPLETE_OUTPUT'));
+  const failed = grok([sse([
+    { event: 'response.output_text.delta', data: { type: 'response.output_text.delta', delta: 'Hi' } },
+    { event: 'response.failed', data: { type: 'response.failed', error: { message: `secret ${KEY}` } } },
+  ])]);
+  await assert.rejects(failed.client.tutorStream(greq(), {}, () => {}), error => code('UPSTREAM_UNAVAILABLE')(error) && error.submission === 'unknown'
+    && !JSON.stringify(error).includes(KEY) && error.usage.attempts[0].outcome === 'unknown');
+  const cut = grok([sse([{ event: 'response.output_text.delta', data: { type: 'response.output_text.delta', delta: 'Hi' } }])]);
+  await assert.rejects(cut.client.tutorStream(greq(), {}, () => {}), code('INCOMPLETE_OUTPUT'));
 });
 
 test('router: tutorStream streams through a streaming port, falls back to tutor otherwise, and a throwing listener cannot fail the call', async () => {

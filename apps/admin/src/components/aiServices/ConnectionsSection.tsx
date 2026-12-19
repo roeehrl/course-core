@@ -22,6 +22,7 @@ import {
   jobName,
   keyProblemText,
   newKey,
+  isBuiltInKind,
   serviceName,
   unreachable,
   useAiText,
@@ -385,7 +386,7 @@ function AddConnection({
                   setOutcome({ kind: "idle" });
                 }}
               />
-              {k.kind === "google" || k.kind === "anthropic"
+              {isBuiltInKind(k.kind)
                 ? t(`aiServices.kind.${k.kind}`)
                 : k.label}
             </label>
@@ -405,7 +406,9 @@ function AddConnection({
               {t(
                 kind === "anthropic"
                   ? "aiServices.connect.keyHelp.anthropic"
-                  : "aiServices.connect.keyHelp.google",
+                  : kind === "grok"
+                    ? "aiServices.connect.keyHelp.grok"
+                    : "aiServices.connect.keyHelp.google",
               )}
               <ExternalLink size={13} aria-hidden="true" />
               <span className="sr-only"> {t("aiServices.connect.newTab")}</span>
@@ -524,7 +527,7 @@ function ConnectionRow({
   const base = useId().replaceAll(":", "");
   const service = serviceName(t, connection.kind, connection.label);
   const kindName =
-    connection.kind === "google" || connection.kind === "anthropic"
+    isBuiltInKind(connection.kind)
       ? t(`aiServices.kind.${connection.kind}`)
       : connection.label;
   const title = connection.name
