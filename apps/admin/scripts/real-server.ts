@@ -221,6 +221,34 @@ const anthropicMetadata = anthropicMetadataAdapter(async (input, init) => {
     { headers: { "content-type": "application/json" } },
   );
 });
+// Test-only scripted language-model listing (shape per GET /v1/language-models). Synthetic
+// values; no live Grok call and no generation endpoint is reachable from this fetch.
+const { grokMetadataAdapter } =
+  await import("../../../services/api/src/provider-metadata.ts");
+const grokMetadata = grokMetadataAdapter(async (input, init) => {
+  const url = new URL(String(input));
+  if (
+    url.origin + url.pathname !== "https://api.grok.com/v1/language-models" ||
+    init?.method !== "GET"
+  )
+    throw Error("Synthetic metadata permits only Grok language-models GET");
+  return new Response(
+    JSON.stringify({
+      models: [
+        {
+          id: "grok-4.7",
+          object: "model",
+          output_modalities: ["text"],
+          context_length: 500000,
+          capabilities: {
+            reasoning_effort: ["low", "medium", "high", "xhigh"],
+          },
+        },
+      ],
+    }),
+    { headers: { "content-type": "application/json" } },
+  );
+});
 // Test-only synthetic Gemini generation for the quality check run from the AI services page.
 // It answers each practice conversation with Core's public "reference" scripted answers (the
 // server's quality-check seam says which conversation is next). No provider is contacted and
@@ -356,7 +384,7 @@ const workspaceProviders = new WorkspaceProviders(
     },
   },
   undefined,
-  { google: metadata, anthropic: anthropicMetadata },
+  { google: metadata, anthropic: anthropicMetadata, grok: grokMetadata },
 );
 // Test-only stand-ins for the clip tools (rsvg-convert, ffmpeg): they write fixed public bytes
 // with the MP4 signature. qualification/clip-export-flow.ts runs the real tools.

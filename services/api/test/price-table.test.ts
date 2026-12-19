@@ -7,7 +7,8 @@ describe("bundled price table", () => {
   it("is dated, sourced from the official pages, and holds whole micro-USD per million tokens", () => {
     expect(PRICE_TABLE_CHECKED).toBe("2026-10-21");
     expect(PRICE_SOURCES).toEqual({ google: "https://ai.google.dev/gemini-api/docs/pricing",
-      anthropic: "https://platform.claude.com/docs/en/about-claude/pricing" });
+      anthropic: "https://platform.claude.com/docs/en/about-claude/pricing",
+      grok: "https://docs.grok.com/developers/pricing" });
     expect(new Set(PRICE_TABLE.map((e) => `${e.service}/${e.model}`)).size).toBe(PRICE_TABLE.length);
     for (const entry of PRICE_TABLE)
       for (const rates of [entry.rates, entry.change?.rates].filter(Boolean))
@@ -30,11 +31,16 @@ describe("bundled price table", () => {
     expect(suggestedPrice("anthropic", "claude-sonnet-5-5", new Date("2026-10-21"))).toMatchObject({
       inputMicroUsdPerMillionTokens: 2_000_000, outputMicroUsdPerMillionTokens: 10_000_000, cachedInputMicroUsdPerMillionTokens: 100_000 });
     expect(suggestedPrice("anthropic", "claude-haiku-5-5", new Date("2026-10-21"))?.promptTokensUpTo).toBe(100_000);
+    expect(suggestedPrice("grok", "grok-4.7", new Date("2026-12-19"))).toMatchObject({
+      inputMicroUsdPerMillionTokens: 2_000_000, outputMicroUsdPerMillionTokens: 6_000_000, cachedInputMicroUsdPerMillionTokens: 500_000,
+      promptTokensUpTo: 200_000 });
   });
 
   it("suggests nothing for unknown models or another service's model", () => {
     expect(suggestedPrice("google", "gemini-9.0-flash", new Date())).toBeNull();
     expect(suggestedPrice("anthropic", "gemini-2.5-pro", new Date())).toBeNull();
     expect(suggestedPrice("openai-compatible", "gemini-2.5-pro", new Date())).toBeNull();
+    expect(suggestedPrice("grok", "gemini-2.5-pro", new Date())).toBeNull();
+    expect(suggestedPrice("google", "grok-4.7", new Date())).toBeNull();
   });
 });

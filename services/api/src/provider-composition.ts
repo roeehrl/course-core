@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ModelRegistry, ProviderError, type ProviderAdapter, type RegistryConfig } from '@course-core/providers';
 import { GoogleProvider } from '@course-core/providers/google';
 import { AnthropicProvider } from '@course-core/providers/anthropic';
+import { GrokProvider } from '@course-core/providers/grok';
 import { AGENT_ROLES, ProviderRuntime, type RoleBindings, type StrategyRegistry } from './provider-runtime.js';
 
 const credentialEnv = z.string().regex(/^(?:GOOGLE_API_KEY|COURSE_PROVIDER_[A-Z0-9_]+_API_KEY)$/);
@@ -59,6 +60,16 @@ export function googleAdapterFactory(fetch?: typeof globalThis.fetch): AdapterFa
     getApiKey: requiredCredential(options.getCredential), settings: singleAttempt, ...(fetch ? { fetch } : {}) });
 }
 
+/** Built-in Grok Responses API adapter. `fetch` is injectable only by trusted test code; the
+ * adapter itself fixes the HTTPS origin, path and headers. */
+export function grokAdapterFactory(fetch?: typeof globalThis.fetch): AdapterFactory {
+  return options => {
+    if (options.subscription) throw new ProviderError('INVALID_CONFIG');
+    return new GrokProvider({ providerId: options.providerId, registry: options.registry,
+      getApiKey: requiredCredential(options.getCredential), settings: singleAttempt, ...(fetch ? { fetch } : {}) });
+  };
+}
+
 /** Only trusted server code registers factories. Course/browser data cannot load a module. */
 /** `strategies` is trusted server composition too: reviewed strategy packs placed before Core's own. */
 export function composeProviders(input: unknown, readCredential: (name: string) => string | undefined, trustedFactories: Record<string, AdapterFactory> = {},
@@ -69,13 +80,14 @@ export function composeProviders(input: unknown, readCredential: (name: string) 
   const factories: Record<string, AdapterFactory> = {
     google: googleAdapterFactory(),
     anthropic: anthropicAdapterFactory(),
+    grok: grokAdapterFactory(),
     ...trustedFactories,
   };
   const installed = new Map<string, ProviderAdapter>();
   for (const adapter of parsed.data.adapters) {
     if (providers.has(adapter.id) || !Object.hasOwn(factories, adapter.kind)) throw new ProviderError('INVALID_CONFIG');
     providers.add(adapter.id);
-    if ((adapter.kind === 'google' || adapter.kind === 'anthropic') && adapter.subscriptionRef) throw new ProviderError('INVALID_CONFIG');
+    if ((adapter.kind === 'google' || adapter.kind === 'anthropic' || adapter.kind === 'grok') && adapter.subscriptionRef) throw new ProviderError('INVALID_CONFIG');
     const implementation = factories[adapter.kind]!({ providerId: adapter.id, registry,
       getCredential: () => adapter.credentialEnv ? readCredential(adapter.credentialEnv) : undefined,
       ...(adapter.subscriptionRef ? { subscription: { reference: adapter.subscriptionRef, automaticFallback: {

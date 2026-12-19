@@ -15,7 +15,8 @@ applied it, exactly as before.
 2. The workflow calls the provider gateway as before. After admission, pricing, the token
    reservation check and the last fence (the point where the call may be sent), the gateway
    opens the job's draft and calls the model with streaming on: Google `streamGenerateContent`
-   with `alt=sse`, Anthropic Messages with `stream: true` (`packages/providers`). An adapter
+   with `alt=sse`, Anthropic Messages with `stream: true`, Grok Responses with `stream: true`
+   (`packages/providers`). An adapter
    without streaming answers as before and no draft text appears.
 3. Opening the draft is the dispatch signal: an empty `companion-draft` frame (`offset` 0, no
    text, state `streaming`) goes to the learner's open event stream at once, before the model has
@@ -30,7 +31,7 @@ applied it, exactly as before.
 ## What is checked before text is shown
 
 The stored reply must be non-empty, at most 16,000 characters, finished normally by the provider
-(Google `STOP`, Anthropic `end_turn`), not blocked or refused by the provider, and accepted by
+(Google `STOP`, Anthropic `end_turn`, Grok `completed`), not blocked or refused by the provider, and accepted by
 Core's companion verifier. Of these, only the size bound can be checked on a growing prefix:
 
 - **Checked on every release:** the released text never exceeds the stored bound
@@ -99,7 +100,8 @@ draws arriving text at most every 50 ms, with a caret after the last character.
   (`MESSAGE_ALREADY_ANSWERED`), nor one already cancelled (`MESSAGE_NOT_PENDING`); the question
   can be deleted.
 - **Checks:** a streamed answer is assembled and judged by the same checks as a whole one
-  (`candidate`/`tutoringText` for Google, `anthropicMessage`/`anthropicTutoring` for Anthropic),
+  (`candidate`/`tutoringText` for Google, `anthropicMessage`/`anthropicTutoring` for Anthropic,
+  `grokMessage`/`grokTutoring` for Grok),
   with the same thinking setting and output limit, so a reply cut short at the output limit is
   delivered marked when it has enough visible text, and a refused or incomplete reply that the
   provider finished is settled at its reported usage like any refused answer.

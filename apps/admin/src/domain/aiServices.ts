@@ -212,7 +212,7 @@ const tableRates = {
 };
 /** A price from Core's bundled, dated table for a known model: prefilled, never in force until saved. */
 export const suggestedPriceSchema = z.object({
-  service: z.enum(["google", "anthropic"]),
+  service: z.enum(["google", "anthropic", "grok"]),
   model: z.string().max(200),
   checkedOn: z.iso.date(),
   url: z.string().url().max(500),

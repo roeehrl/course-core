@@ -5,6 +5,7 @@ import {
   type ModelDraftInput,
 } from "./google-model-setup.js";
 import { anthropicModelDraft } from "./anthropic-model-setup.js";
+import { grokModelDraft } from "./grok-model-setup.js";
 
 export const modelMetadataSchema = z.strictObject({
   remoteModel: z.string().min(1).max(2048),
@@ -553,6 +554,97 @@ export function anthropicMetadataAdapter(
         }
       } while (more && pages < 4);
       return catalogue(models, pages, more, key);
+    },
+  };
+}
+
+/** One GET /v1/language-models listing. Unknown fields are ignored. */
+const grokPage = z.object({
+  models: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,127}$/),
+        object: z.literal("model").optional(),
+        aliases: z.array(z.string().max(128)).max(32).optional(),
+        input_modalities: z.array(z.string().max(32)).max(16).optional(),
+        output_modalities: z.array(z.string().max(32)).max(16).optional(),
+        context_length: z.number().int().positive().nullable().optional(),
+        capabilities: z
+          .object({
+            reasoning_effort: z.array(z.string().max(32)).max(16).optional(),
+          })
+          .nullable()
+          .optional(),
+      }),
+    )
+    .max(400),
+});
+/** Metadata method names the Grok guided builder relies on. They restate Responses API
+ * documentation; they are declarations, not live verification. */
+export const grokMethods = {
+  responses: "responses",
+  structuredOutputs: "structured_outputs",
+  webSearch: "web_search",
+  effortLow: "effort_low",
+} as const;
+/** Language-model metadata only: GET https://api.grok.com/v1/language-models with the key as
+ * `Authorization: Bearer`. No generation, no redirects, no operator-supplied URL. Models
+ * without text output are skipped. */
+export function grokMetadataAdapter(
+  request: typeof fetch = fetch,
+): MetadataAdapter {
+  return {
+    label: "Grok",
+    pricingUrl: "https://docs.grok.com/developers/pricing",
+    keyHelpUrl: "https://console.x.ai",
+    buildDraft: grokModelDraft,
+    roleMethods: {
+      companion: grokMethods.responses,
+      supervisor: grokMethods.structuredOutputs,
+      research: grokMethods.webSearch,
+      reviewer: grokMethods.structuredOutputs,
+      media: null,
+    },
+    async inspect({ getCredential, signal }) {
+      const key = getCredential();
+      printableKey(key);
+      const budget = { used: 0, limit: 1048576 },
+        seen = new Set<string>(),
+        models: ModelCatalog["models"] = [];
+      const parsed = grokPage.safeParse(
+        await boundedPage(
+          request,
+          new URL("https://api.grok.com/v1/language-models"),
+          { Authorization: `Bearer ${key}` },
+          signal,
+          budget,
+        ),
+      );
+      requireCondition(parsed.success, "PROVIDER_METADATA_INVALID", 503);
+      for (const m of parsed.data.models) {
+        requireCondition(!seen.has(m.id), "PROVIDER_METADATA_INVALID", 503);
+        seen.add(m.id);
+        if (m.output_modalities && !m.output_modalities.includes("text")) continue;
+        const methods: string[] = [
+          grokMethods.responses,
+          grokMethods.structuredOutputs,
+          grokMethods.webSearch,
+        ];
+        if (
+          !m.capabilities?.reasoning_effort ||
+          m.capabilities.reasoning_effort.includes("low")
+        )
+          methods.push(grokMethods.effortLow);
+        models.push({
+          remoteModel: m.id,
+          displayName: m.id,
+          description: "",
+          inputTokenLimit: m.context_length ?? null,
+          outputTokenLimit: null,
+          methods,
+        });
+      }
+      return catalogue(models, 1, false, key);
     },
   };
 }

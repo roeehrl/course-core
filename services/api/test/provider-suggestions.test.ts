@@ -31,6 +31,16 @@ describe("model suggestions", () => {
     expect(suggestModel("anthropic", "research", catalog, "web_search")).toBe("claude-haiku-9");
     expect(suggestModel("anthropic", "companion", { models: [model("claude-sonnet-9", [])] }, "messages")).toBeNull();
   });
+  it("follows the Grok family and requires the job's method", () => {
+    const grokListed = (...ids: string[]) => ({
+      models: ids.map((remoteModel) => model(remoteModel, ["responses", "structured_outputs", "web_search"])),
+    });
+    const catalog = grokListed("grok-4.6", "grok-4.7", "grok-4.7-preview", "latest");
+    expect(suggestModel("grok", "companion", catalog, "responses")).toBe("grok-4.7");
+    expect(suggestModel("grok", "research", catalog, "web_search")).toBe("grok-4.7");
+    expect(suggestModel("grok", "companion", { models: [model("grok-4.7", [])] }, "responses")).toBeNull();
+    expect(suggestModel("grok", "media", catalog, "responses")).toBeNull();
+  });
   it("suggests nothing when no listed model matches", () => {
     expect(suggestModel("google", "companion", listed("public-text-model"), "generateContent")).toBeNull();
     expect(suggestModel("unknown", "companion", listed("gemini-9.0-flash"), "generateContent")).toBeNull();

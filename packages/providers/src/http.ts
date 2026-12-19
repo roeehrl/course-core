@@ -105,7 +105,7 @@ const videoTypes = new Set(['video/mp4', 'video/webm']);
 /** Trusted, code-defined protocol binding. Origin, paths and headers never come from configuration. */
 export interface JsonProtocol {
   /** Allowlisted telemetry label; never a URL or account identifier. */
-  adapter: 'google' | 'anthropic';
+  adapter: 'google' | 'anthropic' | 'grok';
   origin: string;
   path(path: string, method: 'GET' | 'POST'): boolean;
   headers(key: string): Record<string, string>;
@@ -314,6 +314,10 @@ async function readEvents(response: Response, maxBytes: number, idleMs: number, 
   let size = 0, buffer = '', name = 'message', data: string[] = [];
   const dispatch = () => {
     if (data.length) {
+      // Some providers still emit the Chat Completions `[DONE]` sentinel; Responses streams
+      // end with `response.completed` instead. Ignore the sentinel so a trailing marker is
+      // not treated as invalid JSON.
+      if (data.length === 1 && data[0] === '[DONE]') { name = 'message'; data = []; return; }
       let parsed: unknown;
       try { parsed = JSON.parse(data.join('\n')); } catch { throw new ProviderError('INVALID_RESPONSE'); }
       boundedJson(parsed, 'INVALID_RESPONSE');

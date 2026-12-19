@@ -381,7 +381,7 @@ view lists the later versions as `scheduled`). A refused start answers
 start. A withdrawal makes the model unpriced again.
 
 **Suggested prices.** `src/price-table.ts` is a dated table of standard text prices for known
-Google and Anthropic models, copied from the providers' official pricing pages (with announced
+Google, Anthropic and Grok models, copied from the providers' official pricing pages (with announced
 changes and long-prompt tiers). The pricing view returns it per model as `suggested`; the admin
 page prefills the price fields from it and says where the numbers came from, and nothing is in
 force until an owner or administrator saves it. Saving the table's prices unchanged also saves
@@ -579,10 +579,28 @@ Live behavior, real costs and teaching quality are unverified: the adapter and t
 supervisor/companion paths are tested only against a scripted Anthropic-compatible
 endpoint on loopback.
 
+## Grok connections
+
+Choose "Grok" as the installed provider and paste a Console API key. The key goes only
+into the encrypted server vault (adapter kind `grok`, a generated
+`COURSE_PROVIDER_…_API_KEY` credential name) and is never returned. Core does not read
+`XAI_API_KEY` or `GROK_API_KEY` as vault slot names. Metadata inspection reads
+`GET https://api.grok.com/v1/language-models` with the key as `Authorization: Bearer`;
+it makes no generation call. Companion needs the Responses API, supervisor and reviewer
+need structured outputs, research needs server web search. Media is never offered: this
+adapter is text-only, and the media role keeps its current connection (for example a
+Google one), so mixed providers are supported.
+
+The guided draft sets effort `low` and a visible-output bound (`max_output_tokens` does
+not count reasoning tokens). Every request sends `store: false`. Paid work stays refused
+until the operator enters prices for each bound model; for research, also enter the
+per-web-search price. Live behavior, real costs and teaching quality are unverified: the
+adapter is tested only against scripted Responses API fixtures.
+
 ## Remaining gates
 
 - Configured-workspace Temporal recovery, rotation during a provider call, metadata membership revocation, protected key restore and duplicate boundary qualification now have local evidence. Native deployment and complete data lifecycle remain separate gates.
-- Guided connection/model setup and non-generation metadata diagnostics are implemented for Google, Anthropic (text roles) and trusted metadata/build ports. Live model verification, real-bill agreement of computed costs and generation quality remain unverified.
+- Guided connection/model setup and non-generation metadata diagnostics are implemented for Google, Anthropic (text roles), Grok (text roles) and trusted metadata/build ports. Live model verification, real-bill agreement of computed costs and generation quality remain unverified.
 - Operator tool/context/version timeline and explicit live test/spend confirmation.
 - Required whole CI, exact release consumers, native deployment, and user-configured
   Google tutoring/video acceptance. No paid calls until that secure configuration
