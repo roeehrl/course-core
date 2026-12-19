@@ -221,10 +221,9 @@ export function ModelsSection(props: Props) {
   const labelOf = (connectionId: string) => {
     const c = data.connections.connections.find((x) => x.id === connectionId);
     if (!c) return connectionId;
-    const kind =
-      isBuiltInKind(c.kind)
-        ? t(`aiServices.kind.${c.kind}`)
-        : c.label;
+    const kind = isBuiltInKind(c.kind)
+      ? t(`aiServices.kind.${c.kind}`)
+      : c.label;
     return c.name ? `${kind} · ${c.name}` : kind;
   };
   async function save() {

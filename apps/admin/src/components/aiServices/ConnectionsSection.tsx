@@ -386,9 +386,7 @@ function AddConnection({
                   setOutcome({ kind: "idle" });
                 }}
               />
-              {isBuiltInKind(k.kind)
-                ? t(`aiServices.kind.${k.kind}`)
-                : k.label}
+              {isBuiltInKind(k.kind) ? t(`aiServices.kind.${k.kind}`) : k.label}
             </label>
           ))}
         </fieldset>
@@ -526,10 +524,9 @@ function ConnectionRow({
   const { t } = text;
   const base = useId().replaceAll(":", "");
   const service = serviceName(t, connection.kind, connection.label);
-  const kindName =
-    isBuiltInKind(connection.kind)
-      ? t(`aiServices.kind.${connection.kind}`)
-      : connection.label;
+  const kindName = isBuiltInKind(connection.kind)
+    ? t(`aiServices.kind.${connection.kind}`)
+    : connection.label;
   const title = connection.name
     ? t("aiServices.row.connectionName", {
         service: kindName,

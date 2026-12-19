@@ -240,7 +240,9 @@ const grokMetadata = grokMetadataAdapter(async (input, init) => {
           object: "model",
           output_modalities: ["text"],
           context_length: 500000,
-          capabilities: { reasoning_effort: ["low", "medium", "high", "xhigh"] },
+          capabilities: {
+            reasoning_effort: ["low", "medium", "high", "xhigh"],
+          },
         },
       ],
     }),
