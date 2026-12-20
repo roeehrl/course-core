@@ -1,0 +1,23 @@
+{
+  "title": "Lesson recordings",
+  "intro": "Generate a recording of each reading part, listen to it, and approve it before learners can hear it. Listening never marks a part read.",
+  "loading": "Loading lesson recordings…",
+  "loadFailed": "Lesson recordings couldn't be loaded.",
+  "keyMissing": "No Google Cloud speech key is saved. Add it under AI services, Advanced, Google Cloud speech key.",
+  "openAiServices": "Open AI services",
+  "price": "Price per million characters (micro-dollars)",
+  "priceHint": "Generation is refused until a price and a workspace spending limit are set.",
+  "savePrice": "Save speech price",
+  "actionFailed": "The recording action did not finish. Try again.",
+  "part": "{episode} / {block} · {characters} characters",
+  "estimate": "estimate {amount} micro-dollars",
+  "state": "State: {state}",
+  "preview": "Preview the recording",
+  "generate": "Generate recording",
+  "findingEquations": "Equations are read correctly",
+  "findingCode": "Code is announced, not spelled out",
+  "findingNames": "Names are read correctly",
+  "rationale": "Review note",
+  "approve": "Approve for learners",
+  "reject": "Reject recording"
+}

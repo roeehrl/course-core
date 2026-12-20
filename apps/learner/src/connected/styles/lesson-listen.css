@@ -1,0 +1,82 @@
+/* Lesson listen player (cc-listen-): play, pause, speed, word highlight and tap-to-seek.
+ * Tap targets are at least 44 by 44 CSS pixels. The highlight uses weight and an underline,
+ * not colour alone. Phone keeps a compact bar; tablet shows speed and time; widescreen keeps
+ * the bar under the part without shifting when the companion pane opens. */
+.cc-listen {
+  display: grid;
+  gap: 12px;
+}
+.cc-listen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 800px;
+}
+.cc-listen-control,
+.cc-listen-speed select {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--cc-line, #c8c2b8);
+  border-radius: 10px;
+  background: var(--cc-surface, #fff);
+  color: inherit;
+  font: inherit;
+}
+.cc-listen-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.cc-listen-time {
+  font-variant-numeric: tabular-nums;
+}
+.cc-listen [data-listen-word] {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 2px 1px;
+}
+.cc-listen [data-listen-current="true"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+  background: var(--cc-surface-2, #f3efe8);
+}
+@media (max-width: 1119px) {
+  .cc-listen [data-listen-word] {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (max-width: 699px) {
+  .cc-listen-bar {
+    position: sticky;
+    bottom: 0;
+    padding: 8px 0;
+    background: var(--cc-surface, #fff);
+  }
+  .cc-listen-speed span,
+  .cc-listen-time {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+@media (min-width: 700px) and (max-width: 1119px) {
+  .cc-listen-speed span,
+  .cc-listen-time {
+    display: inline;
+  }
+}
+@media (min-width: 1120px) {
+  .cc-listen-bar {
+    max-width: 800px;
+  }
+}

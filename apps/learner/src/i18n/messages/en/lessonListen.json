@@ -1,0 +1,12 @@
+{
+  "player": "Listen to this part",
+  "listen": "Listen",
+  "loading": "Checking for a recording…",
+  "unavailable": "Listen: the recording is unavailable",
+  "play": "Play",
+  "pause": "Pause",
+  "stop": "Stop listening",
+  "speed": "Speed",
+  "speedValue": "{speed}×",
+  "time": "{current} of {duration}"
+}

@@ -44,6 +44,7 @@ import {
 import { randomId } from "../domain/webCrypto";
 import { setAiServicesTarget } from "../components/aiServices/target";
 import { useFormatters, useI18n, useT, type MessageKey } from "../i18n";
+import { LessonSpeechCard } from "./LessonSpeechCard";
 
 const DAY = 86_400_000;
 const CANCELLABLE = [
@@ -202,6 +203,16 @@ export function MediaView({
             ))}
           </select>
         </div>
+      )}
+      {client.speech && (
+        <LessonSpeechCard
+          port={client.speech}
+          releaseId={releaseId}
+          {...(data.course.workspaceId
+            ? { workspaceId: data.course.workspaceId }
+            : {})}
+          {...(onOpenAiServices ? { onOpenAiServices } : {})}
+        />
       )}
       <ReleaseMedia
         key={releaseId}

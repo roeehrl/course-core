@@ -67,6 +67,7 @@ import en_learnerApp from "./messages/en/learnerApp.json";
 import en_learnerMemoryPanel from "./messages/en/learnerMemoryPanel.json";
 import en_learnerTurn from "./messages/en/learnerTurn.json";
 import en_lessonFlow from "./messages/en/lessonFlow.json";
+import en_lessonListen from "./messages/en/lessonListen.json";
 import en_lessonRecovery from "./messages/en/lessonRecovery.json";
 import en_lessonSteps from "./messages/en/lessonSteps.json";
 import en_loadingLine from "./messages/en/loadingLine.json";
@@ -200,6 +201,7 @@ import he_learnerApp from "./messages/he/learnerApp.json";
 import he_learnerMemoryPanel from "./messages/he/learnerMemoryPanel.json";
 import he_learnerTurn from "./messages/he/learnerTurn.json";
 import he_lessonFlow from "./messages/he/lessonFlow.json";
+import he_lessonListen from "./messages/he/lessonListen.json";
 import he_lessonRecovery from "./messages/he/lessonRecovery.json";
 import he_lessonSteps from "./messages/he/lessonSteps.json";
 import he_loadingLine from "./messages/he/loadingLine.json";
@@ -335,6 +337,7 @@ export const en = {
   learnerMemoryPanel: en_learnerMemoryPanel,
   learnerTurn: en_learnerTurn,
   lessonFlow: en_lessonFlow,
+  lessonListen: en_lessonListen,
   lessonRecovery: en_lessonRecovery,
   lessonSteps: en_lessonSteps,
   loadingLine: en_loadingLine,
@@ -470,6 +473,7 @@ export const he: PartialCatalog<typeof en> = {
   learnerMemoryPanel: he_learnerMemoryPanel,
   learnerTurn: he_learnerTurn,
   lessonFlow: he_lessonFlow,
+  lessonListen: he_lessonListen,
   lessonRecovery: he_lessonRecovery,
   lessonSteps: he_lessonSteps,
   loadingLine: he_loadingLine,

@@ -119,6 +119,10 @@ test("the connected learner stays within its load, navigation and memory budgets
   // Records when the course list heading first enters the DOM on every document load.
   await page.addInitScript(() => {
     const w = window as unknown as { __courseListAt?: number };
+    // Chromium keeps 250 resource-timing entries by default and then drops later ones.
+    // This session records more than that once each reading part asks whether a recording exists,
+    // and command acknowledgement reads the later POST entries.
+    performance.setResourceTimingBufferSize(2_000);
     // The fixture course's card heading: it needs the signed-in course list from the API, not just the shell.
     const seen = () => [...document.querySelectorAll("h1,h2,h3")].some((h) => h.textContent?.trim() === "Ordering values");
     new MutationObserver((_, observer) => {

@@ -94,6 +94,11 @@ export const AUDIT_PAYLOAD_PROJECTIONS: Readonly<Record<string, (payload: Record
   'provider.connection.key_replaced': keep,
   'provider.connection.removed': keep,
   'provider.service_key.changed': keep,
+  // Lesson speech: recording ids, decisions and character prices. Never a key or lesson answers.
+  'lesson.speech.price_changed': keep,
+  'lesson.speech.generation_started': keep,
+  'lesson.speech.generated': keep,
+  'lesson.speech.reviewed': keep,
   'provider.setup.activated': keep,
   // A quality check run from the AI services page: check id, jobs, counts, money and outcome codes.
   'provider.quality_check.started': keep,

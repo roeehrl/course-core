@@ -398,7 +398,7 @@ describe("AI services", () => {
   it("keeps a service key (YouTube search) without a free-text slot name", async () => {
     const r = await call(owner, "PUT", `${base}/service-keys/youtube`, { expectedRevision: await revision(), idempotencyKey: key(), key: "synthetic-youtube-service-key" });
     expect(r.statusCode).toBe(200);
-    expect((await call(owner, "GET", base + "/connections")).json().serviceKeys).toEqual([{ id: "youtube", configured: true }]);
+    expect((await call(owner, "GET", base + "/connections")).json().serviceKeys).toEqual([{ id: "youtube", configured: true }, { id: "speech", configured: false }]);
     const unknown = await call(owner, "PUT", `${base}/service-keys/other`, { expectedRevision: await revision(), idempotencyKey: key(), key: "x" });
     expect(unknown.statusCode).toBe(404);
   });

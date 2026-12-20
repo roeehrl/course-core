@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { ContentBlock, Episode } from "@course-core/sdk";
 import type { ServerSnapshot } from "../client/apiClient";
-import { MarkdownContent } from "../components/MarkdownContent";
+import { LessonListen } from "./LessonListen.web";
 import { VisualBlock } from "../components/VisualBlock";
 import type { VisualCompletionReport, VisualContextChange } from "../components/VisualBlock";
 import { ReviewedMedia } from "../components/ReviewedMedia";
@@ -276,7 +276,13 @@ export function ConnectedLesson(props: ConnectedLessonProps) {
         {block.type === "text" ? (
           <>
             <div className="connected-prose" {...proseAttributes(server.course, block.markdown)}>
-              <MarkdownContent markdown={block.markdown} />
+              <LessonListen
+                key={block.id}
+                enrollmentId={server.enrollmentId}
+                episodeId={episode.id}
+                blockId={block.id}
+                markdown={block.markdown}
+              />
             </div>
             {/* A generated component runs beside its text alternative, in the sandboxed runner. */}
             {props.components?.has(`${episode.id}/${block.id}`) && (
